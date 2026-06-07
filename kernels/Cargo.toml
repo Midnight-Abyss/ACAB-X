@@ -1,0 +1,10 @@
+[package]
+name = "acabx_kernels"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Zero dependencies to maximize portability and compile speed

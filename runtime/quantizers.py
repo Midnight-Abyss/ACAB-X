@@ -4,10 +4,12 @@
 
 import os
 import ctypes
-import torch
 import platform
 import importlib
 from typing import Tuple
+
+# Dynamically import torch to satisfy static analyzers in environments without torch installed
+torch = importlib.import_module("torch")
 
 class Quantizers:
     _rust_lib = None
@@ -86,7 +88,7 @@ class Quantizers:
             cls._rust_loaded = False
 
     @classmethod
-    def quantize_binary(cls, x: torch.Tensor, block_size: int = 256) -> Tuple[torch.Tensor, torch.Tensor]:
+    def quantize_binary(cls, x: "torch.Tensor", block_size: int = 256) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 1-bit packed binary representation."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
@@ -118,7 +120,7 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_binary(cls, packed: torch.Tensor, scales: torch.Tensor, block_size: int, original_size: int) -> torch.Tensor:
+    def dequantize_binary(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
         """Dequantizes a 1-bit packed binary representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -142,7 +144,7 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @classmethod
-    def quantize_ternary(cls, x: torch.Tensor, block_size: int = 256) -> Tuple[torch.Tensor, torch.Tensor]:
+    def quantize_ternary(cls, x: "torch.Tensor", block_size: int = 256) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 2-bit packed ternary representation (5 values per byte)."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
@@ -179,7 +181,7 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_ternary(cls, packed: torch.Tensor, scales: torch.Tensor, block_size: int, original_size: int) -> torch.Tensor:
+    def dequantize_ternary(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
         """Dequantizes a packed ternary representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -204,7 +206,7 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @classmethod
-    def quantize_int4(cls, x: torch.Tensor, block_size: int = 64) -> Tuple[torch.Tensor, torch.Tensor]:
+    def quantize_int4(cls, x: "torch.Tensor", block_size: int = 64) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 4-bit packed representation (2 values per byte)."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
@@ -238,7 +240,7 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_int4(cls, packed: torch.Tensor, scales: torch.Tensor, block_size: int, original_size: int) -> torch.Tensor:
+    def dequantize_int4(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
         """Dequantizes a packed 4-bit representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -262,7 +264,7 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @staticmethod
-    def quantize_nf4(x: torch.Tensor, block_size: int = 64) -> Tuple[torch.Tensor, torch.Tensor]:
+    def quantize_nf4(x: "torch.Tensor", block_size: int = 64) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to NF4 (NormalFloat 4-bit) representation."""
         device = x.device
         x_cpu = x.cpu()
@@ -297,7 +299,7 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @staticmethod
-    def dequantize_nf4(packed: torch.Tensor, scales: torch.Tensor, block_size: int, original_size: int) -> torch.Tensor:
+    def dequantize_nf4(packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
         """Dequantizes a packed NF4 representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu()

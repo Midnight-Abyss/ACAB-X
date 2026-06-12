@@ -2,6 +2,7 @@
 # Provides NTK-aware positional scaling configuration for long-context training.
 
 import math
+# pyrefly: ignore [missing-import]
 import torch
 from typing import Dict, Any
 

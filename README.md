@@ -18,7 +18,7 @@ ACAB-X is a hardware-native, highly optimized training engine designed to train,
 ## 📂 Project Structure
 
 ```text
-/Project Event-Horizon
+/ACAB-X
 ├── runtime/
 │   ├── hardware_detector.py   # Accelerator, package, and compiler detection
 │   ├── backend_selector.py    # Runtime backend dispatch logic

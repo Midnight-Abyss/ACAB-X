@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acab-x"
+version = "0.1.0"
+description = "ACAB-X: Adaptive Cellular Asynchronous Backpropagation training engine"
+readme = "README.md"
+authors = [
+    { name = "M-Inc-lab" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["runtime*", "optimizers*", "configs*"]

@@ -4,6 +4,7 @@ import torch.nn as nn
 from runtime.cellular_layer import CellularLayer
 from optimizers.compressed_optimizers import CompressedAdamW, SignSGD
 
+
 class TestCellularLearning(unittest.TestCase):
     def test_cellular_forward_backward(self):
         torch.manual_seed(42)
@@ -14,14 +15,14 @@ class TestCellularLearning(unittest.TestCase):
 
         # Create base module
         linear = nn.Linear(in_features, out_features)
-        
+
         # Wrap in cellular layer
         cell_layer = CellularLayer(
             base_layer=linear,
             local_dim=out_features,
             target_dim=num_classes,
             learning_algo="local_error",
-            optimizer_type="adamw_int4"
+            optimizer_type="adamw_int4",
         )
 
         # Generate inputs & mock targets
@@ -57,6 +58,7 @@ class TestCellularLearning(unittest.TestCase):
         # w[1]: -1.0 - 0.1 * sign(-0.1) = -0.9
         self.assertAlmostEqual(w[0].item(), 1.9)
         self.assertAlmostEqual(w[1].item(), -0.9)
+
 
 if __name__ == "__main__":
     unittest.main()

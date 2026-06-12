@@ -6,14 +6,23 @@ import torch
 import torch.nn as nn
 from optimizers.compressed_optimizers import CompressedAdamW, SignSGD
 
+
 class CellularLayer(nn.Module):
     """
     CellularLayer wraps a standard neural network module (e.g. nn.Linear) and trains
     it locally using Local Error Learning or Forward-Forward goodness, detaching gradients
     immediately to achieve constant activation memory footprint.
     """
-    def __init__(self, base_layer: nn.Module, local_dim: int, target_dim: int = None, 
-                 learning_algo: str = "local_error", lr: float = 1e-3, optimizer_type: str = "adamw_int4"):
+
+    def __init__(
+        self,
+        base_layer: nn.Module,
+        local_dim: int,
+        target_dim: int = None,
+        learning_algo: str = "local_error",
+        lr: float = 1e-3,
+        optimizer_type: str = "adamw_int4",
+    ):
         super().__init__()
         self.base_layer = base_layer
         self.learning_algo = learning_algo
@@ -55,7 +64,9 @@ class CellularLayer(nn.Module):
                 preds = self.local_head(y)
                 # Flatten to handle sequence dimensions safely
                 if isinstance(self.loss_fn, nn.CrossEntropyLoss):
-                    loss = self.loss_fn(preds.view(-1, preds.size(-1)), targets.view(-1))
+                    loss = self.loss_fn(
+                        preds.view(-1, preds.size(-1)), targets.view(-1)
+                    )
                 else:
                     loss = self.loss_fn(preds.view(-1), targets.view(-1))
                 # Local backpropagation
@@ -68,7 +79,7 @@ class CellularLayer(nn.Module):
                 # Maximize goodness (sum of squares) for positive data, minimize for negative data.
                 # In this stub we implement goodness maximization over local activations.
                 self.optimizer.zero_grad()
-                goodness = torch.mean(y ** 2, dim=-1)
+                goodness = torch.mean(y**2, dim=-1)
                 # Target high goodness
                 loss = torch.mean((goodness - 1.0) ** 2)
                 loss.backward()

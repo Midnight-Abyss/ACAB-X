@@ -11,6 +11,7 @@ from typing import Tuple
 # Dynamically import torch to satisfy static analyzers in environments without torch installed
 torch = importlib.import_module("torch")
 
+
 class Quantizers:
     _rust_lib = None
     _rust_loaded = False
@@ -21,14 +22,14 @@ class Quantizers:
         try:
             if os.path.exists(dll_path):
                 cls._rust_lib = ctypes.CDLL(dll_path)
-                
+
                 # Configure quantize_binary FFI signatures
                 cls._rust_lib.quantize_binary.argtypes = [
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.POINTER(ctypes.c_ubyte),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.quantize_binary.restype = ctypes.c_int32
 
@@ -37,7 +38,7 @@ class Quantizers:
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.dequantize_binary.restype = ctypes.c_int32
 
@@ -47,7 +48,7 @@ class Quantizers:
                     ctypes.POINTER(ctypes.c_ubyte),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.quantize_ternary.restype = ctypes.c_int32
 
@@ -56,7 +57,7 @@ class Quantizers:
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.dequantize_ternary.restype = ctypes.c_int32
 
@@ -66,7 +67,7 @@ class Quantizers:
                     ctypes.POINTER(ctypes.c_ubyte),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.quantize_int4.restype = ctypes.c_int32
 
@@ -75,7 +76,7 @@ class Quantizers:
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.POINTER(ctypes.c_float),
                     ctypes.c_size_t,
-                    ctypes.c_size_t
+                    ctypes.c_size_t,
                 ]
                 cls._rust_lib.dequantize_int4.restype = ctypes.c_int32
 
@@ -88,11 +89,13 @@ class Quantizers:
             cls._rust_loaded = False
 
     @classmethod
-    def quantize_binary(cls, x: "torch.Tensor", block_size: int = 256) -> Tuple["torch.Tensor", "torch.Tensor"]:
+    def quantize_binary(
+        cls, x: "torch.Tensor", block_size: int = 256
+    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 1-bit packed binary representation."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
-        
+
         N = x_cpu.numel()
         num_blocks = (N + block_size - 1) // block_size
         pad_len = num_blocks * block_size - N
@@ -107,20 +110,30 @@ class Quantizers:
         if cls._rust_loaded:
             in_p = ctypes.cast(x_padded.data_ptr(), ctypes.POINTER(ctypes.c_float))
             out_data_p = ctypes.cast(packed.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            out_scales_p = ctypes.cast(scales.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.quantize_binary(in_p, out_data_p, out_scales_p, x_padded.numel(), block_size)
+            out_scales_p = ctypes.cast(
+                scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
+            cls._rust_lib.quantize_binary(
+                in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
+            )
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             scales = torch.mean(torch.abs(reshaped), dim=-1, keepdim=True)
             bits = (reshaped >= 0).to(torch.uint8)
             packed.zero_()
             for i in range(8):
-                packed |= (bits[:, i::8] << i)
+                packed |= bits[:, i::8] << i
 
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_binary(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
+    def dequantize_binary(
+        cls,
+        packed: "torch.Tensor",
+        scales: "torch.Tensor",
+        block_size: int,
+        original_size: int,
+    ) -> "torch.Tensor":
         """Dequantizes a 1-bit packed binary representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -131,9 +144,13 @@ class Quantizers:
 
         if cls._rust_loaded:
             data_p = ctypes.cast(packed_cpu.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            scales_p = ctypes.cast(scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
+            scales_p = ctypes.cast(
+                scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_binary(data_p, scales_p, out_p, num_blocks * block_size, block_size)
+            cls._rust_lib.dequantize_binary(
+                data_p, scales_p, out_p, num_blocks * block_size, block_size
+            )
         else:
             for i in range(8):
                 bit = (packed_cpu >> i) & 1
@@ -144,7 +161,9 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @classmethod
-    def quantize_ternary(cls, x: "torch.Tensor", block_size: int = 256) -> Tuple["torch.Tensor", "torch.Tensor"]:
+    def quantize_ternary(
+        cls, x: "torch.Tensor", block_size: int = 256
+    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 2-bit packed ternary representation (5 values per byte)."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
@@ -164,8 +183,12 @@ class Quantizers:
         if cls._rust_loaded:
             in_p = ctypes.cast(x_padded.data_ptr(), ctypes.POINTER(ctypes.c_float))
             out_data_p = ctypes.cast(packed.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            out_scales_p = ctypes.cast(scales.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.quantize_ternary(in_p, out_data_p, out_scales_p, x_padded.numel(), block_size)
+            out_scales_p = ctypes.cast(
+                scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
+            cls._rust_lib.quantize_ternary(
+                in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
+            )
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             max_abs, _ = torch.max(torch.abs(reshaped), dim=-1, keepdim=True)
@@ -176,12 +199,18 @@ class Quantizers:
             ternary[reshaped < -threshold] = 0
             packed.zero_()
             for i in range(5):
-                packed += ternary[:, i::5] * (3 ** i)
+                packed += ternary[:, i::5] * (3**i)
 
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_ternary(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
+    def dequantize_ternary(
+        cls,
+        packed: "torch.Tensor",
+        scales: "torch.Tensor",
+        block_size: int,
+        original_size: int,
+    ) -> "torch.Tensor":
         """Dequantizes a packed ternary representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -192,9 +221,13 @@ class Quantizers:
 
         if cls._rust_loaded:
             data_p = ctypes.cast(packed_cpu.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            scales_p = ctypes.cast(scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
+            scales_p = ctypes.cast(
+                scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_ternary(data_p, scales_p, out_p, num_blocks * block_size, block_size)
+            cls._rust_lib.dequantize_ternary(
+                data_p, scales_p, out_p, num_blocks * block_size, block_size
+            )
         else:
             val = packed_cpu.clone()
             for i in range(5):
@@ -206,7 +239,9 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @classmethod
-    def quantize_int4(cls, x: "torch.Tensor", block_size: int = 64) -> Tuple["torch.Tensor", "torch.Tensor"]:
+    def quantize_int4(
+        cls, x: "torch.Tensor", block_size: int = 64
+    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 4-bit packed representation (2 values per byte)."""
         device = x.device
         x_cpu = x.cpu().contiguous().float()
@@ -226,8 +261,12 @@ class Quantizers:
         if cls._rust_loaded:
             in_p = ctypes.cast(x_padded.data_ptr(), ctypes.POINTER(ctypes.c_float))
             out_data_p = ctypes.cast(packed.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            out_scales_p = ctypes.cast(scales.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.quantize_int4(in_p, out_data_p, out_scales_p, x_padded.numel(), block_size)
+            out_scales_p = ctypes.cast(
+                scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
+            cls._rust_lib.quantize_int4(
+                in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
+            )
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             max_abs, _ = torch.max(torch.abs(reshaped), dim=-1, keepdim=True)
@@ -240,7 +279,13 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @classmethod
-    def dequantize_int4(cls, packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
+    def dequantize_int4(
+        cls,
+        packed: "torch.Tensor",
+        scales: "torch.Tensor",
+        block_size: int,
+        original_size: int,
+    ) -> "torch.Tensor":
         """Dequantizes a packed 4-bit representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu().contiguous()
@@ -251,9 +296,13 @@ class Quantizers:
 
         if cls._rust_loaded:
             data_p = ctypes.cast(packed_cpu.data_ptr(), ctypes.POINTER(ctypes.c_ubyte))
-            scales_p = ctypes.cast(scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float))
+            scales_p = ctypes.cast(
+                scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
+            )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_int4(data_p, scales_p, out_p, num_blocks * block_size, block_size)
+            cls._rust_lib.dequantize_int4(
+                data_p, scales_p, out_p, num_blocks * block_size, block_size
+            )
         else:
             uq1 = packed_cpu & 0x0F
             uq2 = (packed_cpu >> 4) & 0x0F
@@ -264,7 +313,9 @@ class Quantizers:
         return unpacked.flatten()[:original_size].to(device)
 
     @staticmethod
-    def quantize_nf4(x: "torch.Tensor", block_size: int = 64) -> Tuple["torch.Tensor", "torch.Tensor"]:
+    def quantize_nf4(
+        x: "torch.Tensor", block_size: int = 64
+    ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to NF4 (NormalFloat 4-bit) representation."""
         device = x.device
         x_cpu = x.cpu()
@@ -285,11 +336,26 @@ class Quantizers:
         normalized = reshaped / scales
 
         # 16 NF4 quantization bins
-        nf4_bins = torch.tensor([
-            -1.0, -0.6961917, -0.5154789, -0.3835313, -0.2759074, -0.18021025,
-            -0.09176313, 0.0, 0.08051786, 0.17042838, 0.2662058, 0.37042576,
-            0.48785597, 0.6277028, 0.8143431, 1.0
-        ])
+        nf4_bins = torch.tensor(
+            [
+                -1.0,
+                -0.6961917,
+                -0.5154789,
+                -0.3835313,
+                -0.2759074,
+                -0.18021025,
+                -0.09176313,
+                0.0,
+                0.08051786,
+                0.17042838,
+                0.2662058,
+                0.37042576,
+                0.48785597,
+                0.6277028,
+                0.8143431,
+                1.0,
+            ]
+        )
 
         # Match each element to its closest NF4 bin index
         diffs = torch.abs(normalized.unsqueeze(-1) - nf4_bins)
@@ -299,7 +365,12 @@ class Quantizers:
         return packed.to(device), scales.to(device)
 
     @staticmethod
-    def dequantize_nf4(packed: "torch.Tensor", scales: "torch.Tensor", block_size: int, original_size: int) -> "torch.Tensor":
+    def dequantize_nf4(
+        packed: "torch.Tensor",
+        scales: "torch.Tensor",
+        block_size: int,
+        original_size: int,
+    ) -> "torch.Tensor":
         """Dequantizes a packed NF4 representation back to floats."""
         device = packed.device
         packed_cpu = packed.cpu()
@@ -308,11 +379,26 @@ class Quantizers:
         num_blocks = packed_cpu.shape[0]
         unpacked = torch.zeros((num_blocks, block_size), dtype=torch.float32)
 
-        nf4_bins = torch.tensor([
-            -1.0, -0.6961917, -0.5154789, -0.3835313, -0.2759074, -0.18021025,
-            -0.09176313, 0.0, 0.08051786, 0.17042838, 0.2662058, 0.37042576,
-            0.48785597, 0.6277028, 0.8143431, 1.0
-        ])
+        nf4_bins = torch.tensor(
+            [
+                -1.0,
+                -0.6961917,
+                -0.5154789,
+                -0.3835313,
+                -0.2759074,
+                -0.18021025,
+                -0.09176313,
+                0.0,
+                0.08051786,
+                0.17042838,
+                0.2662058,
+                0.37042576,
+                0.48785597,
+                0.6277028,
+                0.8143431,
+                1.0,
+            ]
+        )
 
         idx1 = (packed_cpu & 0x0F).to(torch.long)
         idx2 = ((packed_cpu >> 4) & 0x0F).to(torch.long)
@@ -322,6 +408,7 @@ class Quantizers:
 
         unpacked = unpacked * scales_cpu
         return unpacked.flatten()[:original_size].to(device)
+
 
 # Load Rust dynamic library if it exists in expected build path (cross-platform naming)
 system_name = platform.system()
@@ -334,6 +421,9 @@ else:
 
 rust_dll_path = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "kernels", "target", "release", lib_filename
+    "kernels",
+    "target",
+    "release",
+    lib_filename,
 )
 Quantizers.load_rust_backend(rust_dll_path)

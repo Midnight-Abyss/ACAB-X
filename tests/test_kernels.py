@@ -1,7 +1,9 @@
 import unittest
+
 # pyrefly: ignore [missing-import]
 import torch
 from runtime.quantizers import Quantizers
+
 
 class TestQuantizers(unittest.TestCase):
     def test_binary_quantization(self):
@@ -12,7 +14,7 @@ class TestQuantizers(unittest.TestCase):
 
         # Quantize
         packed, scales = Quantizers.quantize_binary(x, block_size)
-        
+
         # Check shapes
         self.assertEqual(packed.shape, (size // block_size, block_size // 8))
         self.assertEqual(scales.shape, (size // block_size, 1))
@@ -78,6 +80,7 @@ class TestQuantizers(unittest.TestCase):
         # Verify NF4 reconstruction error is small
         mae = torch.mean(torch.abs(x - x_hat))
         self.assertLess(mae, 0.15)
+
 
 if __name__ == "__main__":
     unittest.main()

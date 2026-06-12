@@ -26,6 +26,17 @@ jobs:
 
     - name: Set up Rust
       uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt
+
+    - name: Check Rust formatting
+      run: cargo fmt --manifest-path kernels/Cargo.toml -- --check
+
+    - name: Install Ruff
+      run: pip install ruff
+
+    - name: Check Python formatting
+      run: ruff format --check .
 
     - name: Build Rust kernels
       run: cargo build --manifest-path kernels/Cargo.toml --release

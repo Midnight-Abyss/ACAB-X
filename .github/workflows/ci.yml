@@ -24,6 +24,12 @@ jobs:
         python -m pip install --upgrade pip
         pip install torch requests
 
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Build Rust kernels
+      run: cargo build --manifest-path kernels/Cargo.toml --release
+
     - name: Run Unit Tests
       run: |
         python -m unittest discover tests/

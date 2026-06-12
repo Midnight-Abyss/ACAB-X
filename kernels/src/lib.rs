@@ -2,9 +2,8 @@
 // Written in Rust with no external dependencies for zero-friction compilation.
 // Exposes extern "C" FFI boundaries for ctypes integration.
 
-// AVX-512 / AVX2 Compiler Vectorization Target Annotations
+// AVX-512 / AVX2 intrinsics available for future SIMD kernels
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-#[target_feature(enable = "avx2,avx512f,avx512bw,avx512dq")]
 #[allow(unused_imports)]
 use std::arch::x86_64::*;
 

@@ -5,7 +5,7 @@
 // AVX-512 / AVX2 intrinsics available for future SIMD kernels
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[allow(unused_imports)]
-use std::arch::x86_64::*;
+pub(crate) use std::arch::x86_64::*;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn quantize_binary(
@@ -15,13 +15,19 @@ pub extern "C" fn quantize_binary(
     size: usize,
     block_size: usize,
 ) -> i32 {
-    if input_ptr.is_null() || output_data_ptr.is_null() || output_scales_ptr.is_null() || size == 0 || block_size == 0 {
+    if input_ptr.is_null()
+        || output_data_ptr.is_null()
+        || output_scales_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
     let input = unsafe { std::slice::from_raw_parts(input_ptr, size) };
     let num_blocks = (size + block_size - 1) / block_size;
-    let output_data = unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * (block_size / 8)) };
+    let output_data =
+        unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * (block_size / 8)) };
     let output_scales = unsafe { std::slice::from_raw_parts_mut(output_scales_ptr, num_blocks) };
 
     for b in 0..num_blocks {
@@ -34,7 +40,11 @@ pub extern "C" fn quantize_binary(
         for &val in block {
             sum_abs += val.abs();
         }
-        let scale = if block.is_empty() { 0.0 } else { sum_abs / block.len() as f32 };
+        let scale = if block.is_empty() {
+            0.0
+        } else {
+            sum_abs / block.len() as f32
+        };
         output_scales[b] = scale;
 
         // 2. Pack 1-bit values (sign of the float: 1 if >= 0, 0 if < 0)
@@ -64,7 +74,12 @@ pub extern "C" fn dequantize_binary(
     size: usize,
     block_size: usize,
 ) -> i32 {
-    if data_ptr.is_null() || scales_ptr.is_null() || output_ptr.is_null() || size == 0 || block_size == 0 {
+    if data_ptr.is_null()
+        || scales_ptr.is_null()
+        || output_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
@@ -84,7 +99,11 @@ pub extern "C" fn dequantize_binary(
             for bit in 0..8 {
                 let idx = start + i * 8 + bit;
                 if idx < size {
-                    let sign = if (packed_byte & (1 << bit)) != 0 { 1.0f32 } else { -1.0f32 };
+                    let sign = if (packed_byte & (1 << bit)) != 0 {
+                        1.0f32
+                    } else {
+                        -1.0f32
+                    };
                     output[idx] = sign * scale;
                 }
             }
@@ -102,14 +121,20 @@ pub extern "C" fn quantize_ternary(
     block_size: usize,
 ) -> i32 {
     // Ternary values (-1, 0, 1) packed 5 per byte (3^5 = 243 fits in u8)
-    if input_ptr.is_null() || output_data_ptr.is_null() || output_scales_ptr.is_null() || size == 0 || block_size == 0 {
+    if input_ptr.is_null()
+        || output_data_ptr.is_null()
+        || output_scales_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
     let input = unsafe { std::slice::from_raw_parts(input_ptr, size) };
     let num_blocks = (size + block_size - 1) / block_size;
     let bytes_per_block = (block_size + 4) / 5;
-    let output_data = unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * bytes_per_block) };
+    let output_data =
+        unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * bytes_per_block) };
     let output_scales = unsafe { std::slice::from_raw_parts_mut(output_scales_ptr, num_blocks) };
 
     for b in 0..num_blocks {
@@ -165,7 +190,12 @@ pub extern "C" fn dequantize_ternary(
     size: usize,
     block_size: usize,
 ) -> i32 {
-    if data_ptr.is_null() || scales_ptr.is_null() || output_ptr.is_null() || size == 0 || block_size == 0 {
+    if data_ptr.is_null()
+        || scales_ptr.is_null()
+        || output_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
@@ -209,14 +239,20 @@ pub extern "C" fn quantize_int4(
     size: usize,
     block_size: usize,
 ) -> i32 {
-    if input_ptr.is_null() || output_data_ptr.is_null() || output_scales_ptr.is_null() || size == 0 || block_size == 0 {
+    if input_ptr.is_null()
+        || output_data_ptr.is_null()
+        || output_scales_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
     let input = unsafe { std::slice::from_raw_parts(input_ptr, size) };
     let num_blocks = (size + block_size - 1) / block_size;
     let bytes_per_block = block_size / 2;
-    let output_data = unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * bytes_per_block) };
+    let output_data =
+        unsafe { std::slice::from_raw_parts_mut(output_data_ptr, num_blocks * bytes_per_block) };
     let output_scales = unsafe { std::slice::from_raw_parts_mut(output_scales_ptr, num_blocks) };
 
     for b in 0..num_blocks {
@@ -268,7 +304,12 @@ pub extern "C" fn dequantize_int4(
     size: usize,
     block_size: usize,
 ) -> i32 {
-    if data_ptr.is_null() || scales_ptr.is_null() || output_ptr.is_null() || size == 0 || block_size == 0 {
+    if data_ptr.is_null()
+        || scales_ptr.is_null()
+        || output_ptr.is_null()
+        || size == 0
+        || block_size == 0
+    {
         return -1;
     }
 
@@ -285,7 +326,7 @@ pub extern "C" fn dequantize_int4(
 
         for i in 0..bytes_per_block {
             let packed_byte = data[data_start + i];
-            
+
             let uval1 = packed_byte & 0x0F;
             let uval2 = (packed_byte >> 4) & 0x0F;
 

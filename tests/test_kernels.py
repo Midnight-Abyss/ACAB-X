@@ -107,6 +107,29 @@ class TestQuantizers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one-dimensional"):
             Quantizers.quantize_int4(torch.randn(2, 4))
 
+    def test_dequantizers_reject_malformed_packed_buffers_before_backend_calls(self):
+        cases = [
+            (Quantizers.dequantize_binary, 256, 32),
+            (Quantizers.dequantize_ternary, 256, 52),
+            (Quantizers.dequantize_int4, 64, 32),
+            (Quantizers.dequantize_nf4, 64, 32),
+        ]
+        for dequantize, block_size, valid_width in cases:
+            with self.subTest(method=dequantize.__name__):
+                packed = torch.zeros((1, valid_width - 1), dtype=torch.uint8)
+                scales = torch.ones((1, 1), dtype=torch.float32)
+                with self.assertRaisesRegex(ValueError, 'packed tensor width'):
+                    dequantize(packed, scales, block_size, block_size)
+
+    def test_dequantizers_reject_invalid_scales_and_original_sizes(self):
+        packed = torch.zeros((1, 32), dtype=torch.uint8)
+        with self.assertRaisesRegex(ValueError, 'scales shape'):
+            Quantizers.dequantize_int4(packed, torch.ones((2, 1)), 64, 64)
+        with self.assertRaisesRegex(ValueError, 'original_size'):
+            Quantizers.dequantize_int4(packed, torch.ones((1, 1)), 64, 65)
+        with self.assertRaisesRegex(ValueError, 'finite, non-negative'):
+            Quantizers.dequantize_int4(packed, torch.tensor([[float('nan')]]), 64, 64)
+
 
 if __name__ == "__main__":
     unittest.main()

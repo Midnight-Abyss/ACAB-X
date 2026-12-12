@@ -37,8 +37,11 @@ class Quantizers:
 
     @staticmethod
     def _validate_packed_input(
-        packed: 'torch.Tensor', scales: 'torch.Tensor', block_size: int,
-        original_size: int, packing_factor: int
+        packed: "torch.Tensor",
+        scales: "torch.Tensor",
+        block_size: int,
+        original_size: int,
+        packing_factor: int,
     ) -> None:
         if not isinstance(packed, torch.Tensor) or packed.ndim != 2:
             raise ValueError("packed must be a two-dimensional tensor")
@@ -54,8 +57,12 @@ class Quantizers:
             or block_size <= 0
         ):
             raise ValueError("block_size must be a positive integer")
-        if packing_factor > 1 and packing_factor != 5 and block_size % packing_factor != 0:
-            raise ValueError(f'block_size must be divisible by {packing_factor}')
+        if (
+            packing_factor > 1
+            and packing_factor != 5
+            and block_size % packing_factor != 0
+        ):
+            raise ValueError(f"block_size must be divisible by {packing_factor}")
         if not isinstance(original_size, int) or isinstance(original_size, bool):
             raise ValueError("original_size must be a positive integer")
         num_blocks = packed.shape[0]
@@ -70,7 +77,9 @@ class Quantizers:
         else:
             raise ValueError("unsupported packing factor")
         if packed.shape[1] != expected_width:
-            raise ValueError("packed tensor width does not match block_size and encoding")
+            raise ValueError(
+                "packed tensor width does not match block_size and encoding"
+            )
         if scales.shape != (num_blocks, 1):
             raise ValueError("scales shape must be (number of blocks, 1)")
         capacity = num_blocks * block_size

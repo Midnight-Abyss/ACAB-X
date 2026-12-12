@@ -9,7 +9,7 @@ Validate quantization and local-learning claims on reproducible workloads before
 1. Validate tensor dimensionality, non-empty inputs and packing-aligned block sizes. **Implemented.**
 2. Fix ternary packing/depacking for the default block size when groups of five cross block boundaries. **Implemented and covered by tests.**
 3. Keep CPU fallback and Rust FFI outputs equivalent under deterministic fixtures.
-4. Reject unsupported layouts and invalid shapes rather than returning corrupted tensors.
+4. Reject unsupported layouts and invalid shapes rather than returning corrupted tensors. **Implemented for all binary, ternary, INT4 and NF4 dequantizers: validate packed width, scale shape/type/finiteness, block size and original output size before native FFI or CPU decoding.**
 
 ### P1 — Measurement
 1. Add property-based round-trip tests over odd tensor lengths and block sizes.

@@ -1,0 +1,35 @@
+# ACAB-X Upgrade Roadmap
+
+## Objective
+Validate quantization and local-learning claims on reproducible workloads before expanding hardware and cluster support.
+
+## Priority map (each tier ordered easiest → hardest)
+
+### P0 — Numerical correctness
+1. Validate tensor dimensionality, non-empty inputs and packing-aligned block sizes. **Implemented.**
+2. Fix ternary packing/depacking for the default block size when groups of five cross block boundaries. **Implemented and covered by tests.**
+3. Keep CPU fallback and Rust FFI outputs equivalent under deterministic fixtures.
+4. Reject unsupported layouts and invalid shapes rather than returning corrupted tensors.
+
+### P1 — Measurement
+1. Add property-based round-trip tests over odd tensor lengths and block sizes.
+2. Benchmark quantization error, throughput and peak memory against FP16/FP32 baselines.
+3. Measure optimizer-state bytes on real parameter tensors.
+4. Validate cellular learning quality against standard backpropagation baselines; detached activations alone do not prove end-to-end O(1) memory or equivalent learning quality.
+
+### P2 — Hardware backends
+1. Add explicit backend capability reporting and fallback reasons.
+2. Add CPU architecture-specific SIMD tests.
+3. Add CUDA/Triton kernels with numerical parity tests.
+4. Add Windows/macOS build matrices and ABI compatibility checks.
+
+### P3 — Distributed training
+1. Add authenticated peer identity and signed update envelopes.
+2. Add bounded, replay-protected asynchronous synchronization.
+3. Add Byzantine/malicious update filtering and reproducible distributed benchmarks.
+
+## Non-linear implementation workflow
+Fix correctness bugs first, then benchmark the same test vectors across backends. Keep hardware-specific work independent so a missing accelerator never blocks CPU correctness.
+
+## Exit criteria
+Every quantizer has shape/property tests, backend parity is measured, memory claims are benchmarked rather than inferred, and distributed updates are authenticated and bounded.

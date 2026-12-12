@@ -41,22 +41,26 @@ class Quantizers:
         original_size: int, packing_factor: int
     ) -> None:
         if not isinstance(packed, torch.Tensor) or packed.ndim != 2:
-            raise ValueError('packed must be a two-dimensional tensor')
+            raise ValueError("packed must be a two-dimensional tensor")
         if packed.dtype != torch.uint8:
-            raise ValueError('packed tensor must use torch.uint8')
+            raise ValueError("packed tensor must use torch.uint8")
         if not isinstance(scales, torch.Tensor) or scales.ndim != 2:
-            raise ValueError('scales must be a two-dimensional tensor')
+            raise ValueError("scales must be a two-dimensional tensor")
         if not torch.is_floating_point(scales):
-            raise ValueError('scales tensor must use a floating-point dtype')
-        if not isinstance(block_size, int) or isinstance(block_size, bool) or block_size <= 0:
-            raise ValueError('block_size must be a positive integer')
+            raise ValueError("scales tensor must use a floating-point dtype")
+        if (
+            not isinstance(block_size, int)
+            or isinstance(block_size, bool)
+            or block_size <= 0
+        ):
+            raise ValueError("block_size must be a positive integer")
         if packing_factor > 1 and packing_factor != 5 and block_size % packing_factor != 0:
             raise ValueError(f'block_size must be divisible by {packing_factor}')
         if not isinstance(original_size, int) or isinstance(original_size, bool):
-            raise ValueError('original_size must be a positive integer')
+            raise ValueError("original_size must be a positive integer")
         num_blocks = packed.shape[0]
         if num_blocks <= 0:
-            raise ValueError('packed tensor must contain at least one block')
+            raise ValueError("packed tensor must contain at least one block")
         if packing_factor == 8:
             expected_width = block_size // 8
         elif packing_factor == 5:
@@ -64,16 +68,18 @@ class Quantizers:
         elif packing_factor == 2:
             expected_width = block_size // 2
         else:
-            raise ValueError('unsupported packing factor')
+            raise ValueError("unsupported packing factor")
         if packed.shape[1] != expected_width:
-            raise ValueError('packed tensor width does not match block_size and encoding')
+            raise ValueError("packed tensor width does not match block_size and encoding")
         if scales.shape != (num_blocks, 1):
-            raise ValueError('scales shape must be (number of blocks, 1)')
+            raise ValueError("scales shape must be (number of blocks, 1)")
         capacity = num_blocks * block_size
         if original_size <= 0 or original_size > capacity:
-            raise ValueError('original_size must be between 1 and packed capacity')
-        if not bool(torch.isfinite(scales).all().item()) or not bool((scales >= 0).all().item()):
-            raise ValueError('scales must contain finite, non-negative values')
+            raise ValueError("original_size must be between 1 and packed capacity")
+        if not bool(torch.isfinite(scales).all().item()) or not bool(
+            (scales >= 0).all().item()
+        ):
+            raise ValueError("scales must contain finite, non-negative values")
 
     @classmethod
     def load_rust_backend(cls, dll_path: str):

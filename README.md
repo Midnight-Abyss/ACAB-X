@@ -83,3 +83,8 @@ Below are the memory consumption requirements calculated by the engine for vario
 
 > [!TIP]
 > By combining **1.6-bit weight quantization**, **4-bit optimizers**, and **cellular activation eviction**, a **120B parameter model** requires only **~144.4 GB** total memory during training (down from **1000+ GB** standard), making training locally on unified memory consumer systems or small clusters fully feasible.
+
+
+## Engineering roadmap
+
+See [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for prioritized gaps, implementation order and release gates.

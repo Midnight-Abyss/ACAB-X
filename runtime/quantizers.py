@@ -17,14 +17,20 @@ class Quantizers:
     _rust_loaded = False
 
     @staticmethod
-    def _validate_input(x: "torch.Tensor", block_size: int, packing_factor: int = 1) -> None:
+    def _validate_input(
+        x: "torch.Tensor", block_size: int, packing_factor: int = 1
+    ) -> None:
         if not isinstance(x, torch.Tensor):
             raise TypeError("x must be a torch.Tensor")
         if x.ndim != 1:
             raise ValueError("quantizers accept one-dimensional tensors only")
         if x.numel() == 0:
             raise ValueError("cannot quantize an empty tensor")
-        if not isinstance(block_size, int) or isinstance(block_size, bool) or block_size <= 0:
+        if (
+            not isinstance(block_size, int)
+            or isinstance(block_size, bool)
+            or block_size <= 0
+        ):
             raise ValueError("block_size must be a positive integer")
         if packing_factor > 1 and block_size % packing_factor != 0:
             raise ValueError(f"block_size must be divisible by {packing_factor}")
@@ -215,7 +221,13 @@ class Quantizers:
             padded_width = bytes_per_block * 5
             if padded_width > block_size:
                 ternary = torch.cat(
-                    [ternary, torch.zeros((num_blocks, padded_width - block_size), dtype=torch.uint8)],
+                    [
+                        ternary,
+                        torch.zeros(
+                            (num_blocks, padded_width - block_size),
+                            dtype=torch.uint8,
+                        ),
+                    ],
                     dim=1,
                 )
             packed.zero_()

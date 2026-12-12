@@ -107,8 +107,6 @@ class Quantizers:
     ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 1-bit packed binary representation."""
         cls._validate_input(x, block_size, packing_factor=8)
-        cls._validate_input(x, block_size)
-        cls._validate_input(x, block_size, packing_factor=2)
         device = x.device
         x_cpu = x.cpu().contiguous().float()
 
@@ -181,6 +179,7 @@ class Quantizers:
         cls, x: "torch.Tensor", block_size: int = 256
     ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 2-bit packed ternary representation (5 values per byte)."""
+        cls._validate_input(x, block_size)
         device = x.device
         x_cpu = x.cpu().contiguous().float()
 
@@ -267,6 +266,7 @@ class Quantizers:
         cls, x: "torch.Tensor", block_size: int = 64
     ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 4-bit packed representation (2 values per byte)."""
+        cls._validate_input(x, block_size, packing_factor=2)
         device = x.device
         x_cpu = x.cpu().contiguous().float()
 

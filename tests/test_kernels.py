@@ -81,6 +81,32 @@ class TestQuantizers(unittest.TestCase):
         mae = torch.mean(torch.abs(x - x_hat))
         self.assertLess(mae, 0.15)
 
+    def test_ternary_default_block_size_handles_partial_packing_group(self):
+        torch.manual_seed(7)
+        x = torch.randn(1024)
+        packed, scales = Quantizers.quantize_ternary(x)  # default block_size=256
+        reconstructed = Quantizers.dequantize_ternary(packed, scales, 256, x.numel())
+        self.assertEqual(reconstructed.shape, x.shape)
+        self.assertTrue(torch.isfinite(reconstructed).all())
+
+    def test_binary_rejects_unaligned_block_size(self):
+        with self.assertRaisesRegex(ValueError, "divisible by 8"):
+            Quantizers.quantize_binary(torch.randn(64), block_size=10)
+
+    def test_int4_rejects_odd_block_size(self):
+        with self.assertRaisesRegex(ValueError, "divisible by 2"):
+            Quantizers.quantize_int4(torch.randn(64), block_size=7)
+
+    def test_nf4_rejects_odd_block_size(self):
+        with self.assertRaisesRegex(ValueError, "divisible by 2"):
+            Quantizers.quantize_nf4(torch.randn(64), block_size=7)
+
+    def test_quantizers_reject_empty_and_multidimensional_inputs(self):
+        with self.assertRaisesRegex(ValueError, "empty tensor"):
+            Quantizers.quantize_binary(torch.tensor([]))
+        with self.assertRaisesRegex(ValueError, "one-dimensional"):
+            Quantizers.quantize_int4(torch.randn(2, 4))
+
 
 if __name__ == "__main__":
     unittest.main()

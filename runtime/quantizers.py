@@ -16,6 +16,19 @@ class Quantizers:
     _rust_lib = None
     _rust_loaded = False
 
+    @staticmethod
+    def _validate_input(x: "torch.Tensor", block_size: int, packing_factor: int = 1) -> None:
+        if not isinstance(x, torch.Tensor):
+            raise TypeError("x must be a torch.Tensor")
+        if x.ndim != 1:
+            raise ValueError("quantizers accept one-dimensional tensors only")
+        if x.numel() == 0:
+            raise ValueError("cannot quantize an empty tensor")
+        if not isinstance(block_size, int) or isinstance(block_size, bool) or block_size <= 0:
+            raise ValueError("block_size must be a positive integer")
+        if packing_factor > 1 and block_size % packing_factor != 0:
+            raise ValueError(f"block_size must be divisible by {packing_factor}")
+
     @classmethod
     def load_rust_backend(cls, dll_path: str):
         """Attempts to load the Rust FFI dynamic library."""
@@ -93,6 +106,9 @@ class Quantizers:
         cls, x: "torch.Tensor", block_size: int = 256
     ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to 1-bit packed binary representation."""
+        cls._validate_input(x, block_size, packing_factor=8)
+        cls._validate_input(x, block_size)
+        cls._validate_input(x, block_size, packing_factor=2)
         device = x.device
         x_cpu = x.cpu().contiguous().float()
 
@@ -197,6 +213,12 @@ class Quantizers:
             ternary = torch.ones_like(reshaped, dtype=torch.uint8)
             ternary[reshaped > threshold] = 2
             ternary[reshaped < -threshold] = 0
+            padded_width = bytes_per_block * 5
+            if padded_width > block_size:
+                ternary = torch.cat(
+                    [ternary, torch.zeros((num_blocks, padded_width - block_size), dtype=torch.uint8)],
+                    dim=1,
+                )
             packed.zero_()
             for i in range(5):
                 packed += ternary[:, i::5] * (3**i)
@@ -229,12 +251,14 @@ class Quantizers:
                 data_p, scales_p, out_p, num_blocks * block_size, block_size
             )
         else:
+            bytes_per_block = packed_cpu.shape[1]
+            padded = torch.empty((num_blocks, bytes_per_block * 5), dtype=torch.float32)
             val = packed_cpu.clone()
             for i in range(5):
                 digit = val % 3
                 val = val // 3
-                unpacked[:, i::5] = digit.to(torch.float32) - 1.0
-            unpacked = unpacked * scales_cpu
+                padded[:, i::5] = digit.to(torch.float32) - 1.0
+            unpacked = padded[:, :block_size] * scales_cpu
 
         return unpacked.flatten()[:original_size].to(device)
 
@@ -317,8 +341,9 @@ class Quantizers:
         x: "torch.Tensor", block_size: int = 64
     ) -> Tuple["torch.Tensor", "torch.Tensor"]:
         """Quantizes a 1D float tensor to NF4 (NormalFloat 4-bit) representation."""
+        Quantizers._validate_input(x, block_size, packing_factor=2)
         device = x.device
-        x_cpu = x.cpu()
+        x_cpu = x.cpu().contiguous().float()
 
         N = x_cpu.numel()
         num_blocks = (N + block_size - 1) // block_size

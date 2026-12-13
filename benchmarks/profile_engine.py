@@ -22,7 +22,11 @@ def profile_quantization():
         "Binary": lambda: Quantizers.quantize_binary(x, block_size=256),
         "NF4": lambda: Quantizers.quantize_nf4(x, block_size=64),
     }
-    results = {"runtime": runtime_metadata(torch), "device": str(device), "parameters": size}
+    results = {
+        "runtime": runtime_metadata(torch),
+        "device": str(device),
+        "parameters": size,
+    }
     for name, operation in operations.items():
         stats = measure_repeated(
             operation,
@@ -37,7 +41,10 @@ def profile_quantization():
             **stats,
             "bits_per_weight": bits_per_weight,
             "target_bits_per_weight": {
-                "int4": 4.5, "nf4": 4.5, "ternary": 1.728, "binary": 1.125
+                "int4": 4.5,
+                "nf4": 4.5,
+                "ternary": 1.728,
+                "binary": 1.125,
             }[name.lower()],
         }
         print(

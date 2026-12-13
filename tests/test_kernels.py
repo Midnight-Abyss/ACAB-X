@@ -183,7 +183,9 @@ class TestQuantizers(unittest.TestCase):
         previous_loaded = Quantizers._rust_loaded
         previous_library = Quantizers._rust_lib
         if not Quantizers._rust_loaded or Quantizers._rust_lib is None:
-            kernel_dir = Path(__file__).resolve().parents[1] / "kernels" / "target" / "release"
+            kernel_dir = (
+                Path(__file__).resolve().parents[1] / "kernels" / "target" / "release"
+            )
             for library_name in (
                 "libacabx_kernels.so",
                 "libacabx_kernels.dylib",

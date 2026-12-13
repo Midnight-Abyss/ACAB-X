@@ -26,6 +26,8 @@ class Quantizers:
             raise ValueError("quantizers accept one-dimensional tensors only")
         if x.numel() == 0:
             raise ValueError("cannot quantize an empty tensor")
+        if not bool(torch.isfinite(x).all().item()):
+            raise ValueError("input tensor must contain only finite values")
         if (
             not isinstance(block_size, int)
             or isinstance(block_size, bool)

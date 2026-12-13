@@ -1,4 +1,5 @@
 """Reproducible benchmark helpers; measurements are descriptive, not guarantees."""
+
 from __future__ import annotations
 
 import platform

@@ -84,7 +84,8 @@ class BackendSelector:
 
         # 4. Fallback to standard PyTorch/Python CPU
         unavailable = [
-            backend for backend in ("cuda", "mps", "rust-cpu")
+            backend
+            for backend in ("cuda", "mps", "rust-cpu")
             if not capabilities[backend]
         ]
         return "fallback-cpu", {

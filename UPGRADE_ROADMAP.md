@@ -48,3 +48,11 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Every Rust binary, ternary and INT4 quantize/dequantize call now checks the native `int32` return status.
 - Non-zero native status raises an explicit `RuntimeError`; uninitialized or incomplete output buffers are never returned as successful quantization results.
 - Added mocked-FFI regression coverage for all six native entry points. Python fallback behavior remains unchanged when the native backend is not loaded.
+
+
+## Implementation update — 2026-12-13 (backend override integrity)
+
+- `ACABX_BACKEND` overrides are normalized and restricted to the supported backend identifiers.
+- Overrides now fail closed when the requested CUDA, MPS or Rust CPU capability is not detected; an override can no longer manufacture an unavailable backend.
+- Automatic and explicit selections report the detected capability map and selection source. CPU fallback reports which accelerated backends were unavailable.
+- Added deterministic tests for invalid overrides, unavailable capabilities, valid fallback overrides and automatic selection.

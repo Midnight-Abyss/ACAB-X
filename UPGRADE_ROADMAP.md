@@ -63,3 +63,11 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Added deterministic cross-backend fixtures for binary, ternary, and INT4 quantization.
 - When the compiled Rust backend is available, CI compares packed bytes exactly and scales/reconstructed tensors within tight tolerances against the Python CPU reference.
 - Environments without the native library skip only this parity gate; the CPU correctness suite remains mandatory. NF4 remains CPU-only and is not represented as Rust-backed.
+
+
+## Remaining release phases — 2026-12-14
+
+- **P0 — Backend correctness:** expand numerical parity tests across CUDA, MPS, Rust CPU and fallback CPU, including dtype, shape, NaN/Inf, empty and non-contiguous inputs.
+- **P1 — Reproducibility:** pin compiler/toolchain and hardware metadata; run deterministic benchmarks with warm-up, repeated samples, memory peaks and correctness gates.
+- **P2 — Portability:** add CI coverage on Windows, Linux and macOS with explicit unavailable-capability reporting.
+- **P3 — Performance claims:** publish measured results only; current quantization and throughput figures must remain labeled as implementation targets or measured results with reproducible commands.

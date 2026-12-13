@@ -177,7 +177,6 @@ class TestQuantizers(unittest.TestCase):
                         quantize(tensor, 8)
 
 
-
 class TestRustFfiStatus(unittest.TestCase):
     def test_nonzero_rust_status_is_never_returned_as_valid_output(self):
         fake_library = SimpleNamespace(

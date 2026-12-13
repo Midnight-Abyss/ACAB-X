@@ -1,55 +1,52 @@
 # ACAB-X Performance and Memory Profiling Benchmark Suite
 # Measures throughput (tokens/sec), peak memory consumption, and optimization savings.
 
-import time
+import json
 import torch
 import torch.nn as nn
 from runtime.cellular_layer import CellularLayer
 from runtime.quantizers import Quantizers
 from configs.model_configs import ModelScaleConfig
+from benchmarks.reproducibility import measure_repeated, runtime_metadata
 
 
 def profile_quantization():
     print("--- Benchmark: Quantization & Compression Speed ---")
-    size = 10_000_000  # 10M parameters
+    size = 10_000_000
     x = torch.randn(size)
+    device = x.device
 
-    # INT4
-    t0 = time.perf_counter()
-    packed_i4, scales_i4 = Quantizers.quantize_int4(x, block_size=64)
-    t_int4 = time.perf_counter() - t0
-    int4_bits_per_weight = (packed_i4.numel() * 8 + scales_i4.numel() * 32) / size
-
-    # Ternary
-    t0 = time.perf_counter()
-    packed_t, scales_t = Quantizers.quantize_ternary(x, block_size=250)
-    t_ternary = time.perf_counter() - t0
-    ternary_bits_per_weight = (packed_t.numel() * 8 + scales_t.numel() * 32) / size
-
-    # Binary
-    t0 = time.perf_counter()
-    packed_b, scales_b = Quantizers.quantize_binary(x, block_size=256)
-    t_binary = time.perf_counter() - t0
-    binary_bits_per_weight = (packed_b.numel() * 8 + scales_b.numel() * 32) / size
-
-    # NF4
-    t0 = time.perf_counter()
-    packed_nf4, scales_nf4 = Quantizers.quantize_nf4(x, block_size=64)
-    t_nf4 = time.perf_counter() - t0
-    nf4_bits_per_weight = (packed_nf4.numel() * 8 + scales_nf4.numel() * 32) / size
-
-    print(
-        f"INT4 Quantization   : Time={t_int4:.4f}s, Bits/Weight={int4_bits_per_weight:.3f} (4.500 Target)"
-    )
-    print(
-        f"NF4 Quantization    : Time={t_nf4:.4f}s, Bits/Weight={nf4_bits_per_weight:.3f} (4.500 Target)"
-    )
-    print(
-        f"Ternary Quantization: Time={t_ternary:.4f}s, Bits/Weight={ternary_bits_per_weight:.3f} (1.728 Target)"
-    )
-    print(
-        f"Binary Quantization : Time={t_binary:.4f}s, Bits/Weight={binary_bits_per_weight:.3f} (1.125 Target)"
-    )
+    operations = {
+        "INT4": lambda: Quantizers.quantize_int4(x, block_size=64),
+        "Ternary": lambda: Quantizers.quantize_ternary(x, block_size=250),
+        "Binary": lambda: Quantizers.quantize_binary(x, block_size=256),
+        "NF4": lambda: Quantizers.quantize_nf4(x, block_size=64),
+    }
+    results = {"runtime": runtime_metadata(torch), "device": str(device), "parameters": size}
+    for name, operation in operations.items():
+        stats = measure_repeated(
+            operation,
+            warmup=2,
+            repeats=7,
+            before_sample=lambda: None,
+            after_sample=lambda: None,
+        )
+        packed, scales = operation()
+        bits_per_weight = (packed.numel() * 8 + scales.numel() * 32) / size
+        results[name.lower()] = {
+            **stats,
+            "bits_per_weight": bits_per_weight,
+            "target_bits_per_weight": {
+                "int4": 4.5, "nf4": 4.5, "ternary": 1.728, "binary": 1.125
+            }[name.lower()],
+        }
+        print(
+            f"{name:<8}: median={stats['median_seconds']:.4f}s "
+            f"(min={stats['min_seconds']:.4f}s, max={stats['max_seconds']:.4f}s), "
+            f"bits/weight={bits_per_weight:.3f}"
+        )
+    print("Reproducibility metadata:")
+    print(json.dumps(results, indent=2, sort_keys=True))
     print()
 
 

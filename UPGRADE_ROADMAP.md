@@ -41,3 +41,10 @@ Every quantizer has shape/property tests, backend parity is measured, memory cla
 - Reject NaN and positive/negative infinity in input tensors before any quantization backend is called.
 
 This slice is committed to `main`. CI and regression-test status are tracked in the implementation batch report; unresolved higher-priority roadmap items remain open.
+
+
+## Implementation update — 2026-12-13 (Rust FFI status integrity)
+
+- Every Rust binary, ternary and INT4 quantize/dequantize call now checks the native `int32` return status.
+- Non-zero native status raises an explicit `RuntimeError`; uninitialized or incomplete output buffers are never returned as successful quantization results.
+- Added mocked-FFI regression coverage for all six native entry points. Python fallback behavior remains unchanged when the native backend is not loaded.

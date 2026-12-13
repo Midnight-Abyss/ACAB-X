@@ -1,4 +1,4 @@
-name: ACAB-X Continuous Integration
+name: Kestrel | Quantization and Kernel CI
 
 on:
   push:

@@ -10,7 +10,7 @@ from typing import Any
 
 
 def synchronize_device(device: Any) -> None:
-    """Synchronize asynchronous accelerators when the selected device supports it."""
+    """Synchronize asynchronous accelerators when supported by the device."""
     if getattr(device, "type", None) == "cuda":
         import torch
 
@@ -32,9 +32,17 @@ def measure_repeated(
     after_sample: Callable[[], None] | None = None,
 ) -> dict[str, float | int]:
     """Run warmups, then collect independent wall-clock samples."""
-    if not isinstance(warmup, int) or isinstance(warmup, bool) or not 0 <= warmup <= 100:
+    if (
+        not isinstance(warmup, int)
+        or isinstance(warmup, bool)
+        or not 0 <= warmup <= 100
+    ):
         raise ValueError("warmup must be an integer between 0 and 100")
-    if not isinstance(repeats, int) or isinstance(repeats, bool) or not 2 <= repeats <= 1000:
+    if (
+        not isinstance(repeats, int)
+        or isinstance(repeats, bool)
+        or not 2 <= repeats <= 1000
+    ):
         raise ValueError("repeats must be an integer between 2 and 1000")
     for _ in range(warmup):
         operation()
@@ -73,9 +81,9 @@ def runtime_metadata(torch_module: Any | None = None) -> dict[str, str | None]:
     }
     if torch_module is not None:
         metadata["torch"] = str(torch_module.__version__)
-        metadata["cuda"] = str(torch_module.version.cuda) if torch_module.version.cuda else None
-        metadata["mps_available"] = str(bool(
-            getattr(getattr(torch_module, "backends", None), "mps", None)
-            and torch_module.backends.mps.is_available()
-        ))
+        metadata["cuda"] = (
+            str(torch_module.version.cuda) if torch_module.version.cuda else None
+        )
+        mps = getattr(getattr(torch_module, "backends", None), "mps", None)
+        metadata["mps_available"] = str(bool(mps and mps.is_available()))
     return metadata

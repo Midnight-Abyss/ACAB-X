@@ -64,7 +64,9 @@ class BackendSelectorTests(unittest.TestCase):
         with patch.dict("os.environ", {}, clear=True):
             backend, details = self.selector(summary()).select_backend()
         self.assertEqual(backend, "fallback-cpu")
-        self.assertEqual(set(details["unavailable_backends"]), {"cuda", "mps", "rust-cpu"})
+        self.assertEqual(
+            set(details["unavailable_backends"]), {"cuda", "mps", "rust-cpu"}
+        )
 
 
 if __name__ == "__main__":

@@ -17,6 +17,12 @@ class Quantizers:
     _rust_loaded = False
 
     @staticmethod
+    def _check_ffi_status(operation: str, status: int) -> None:
+        """Never expose uninitialized FFI output as a valid quantization result."""
+        if status != 0:
+            raise RuntimeError(f"Rust {operation} kernel failed with status {status}")
+
+    @staticmethod
     def _validate_input(
         x: "torch.Tensor", block_size: int, packing_factor: int = 1
     ) -> None:
@@ -192,9 +198,10 @@ class Quantizers:
             out_scales_p = ctypes.cast(
                 scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
-            cls._rust_lib.quantize_binary(
+            status = cls._rust_lib.quantize_binary(
                 in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
             )
+            cls._check_ffi_status("quantize_binary", status)
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             scales = torch.mean(torch.abs(reshaped), dim=-1, keepdim=True)
@@ -228,9 +235,10 @@ class Quantizers:
                 scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_binary(
+            status = cls._rust_lib.dequantize_binary(
                 data_p, scales_p, out_p, num_blocks * block_size, block_size
             )
+            cls._check_ffi_status("dequantize_binary", status)
         else:
             for i in range(8):
                 bit = (packed_cpu >> i) & 1
@@ -267,9 +275,10 @@ class Quantizers:
             out_scales_p = ctypes.cast(
                 scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
-            cls._rust_lib.quantize_ternary(
+            status = cls._rust_lib.quantize_ternary(
                 in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
             )
+            cls._check_ffi_status("quantize_ternary", status)
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             max_abs, _ = torch.max(torch.abs(reshaped), dim=-1, keepdim=True)
@@ -319,9 +328,10 @@ class Quantizers:
                 scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_ternary(
+            status = cls._rust_lib.dequantize_ternary(
                 data_p, scales_p, out_p, num_blocks * block_size, block_size
             )
+            cls._check_ffi_status("dequantize_ternary", status)
         else:
             bytes_per_block = packed_cpu.shape[1]
             padded = torch.empty((num_blocks, bytes_per_block * 5), dtype=torch.float32)
@@ -361,9 +371,10 @@ class Quantizers:
             out_scales_p = ctypes.cast(
                 scales.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
-            cls._rust_lib.quantize_int4(
+            status = cls._rust_lib.quantize_int4(
                 in_p, out_data_p, out_scales_p, x_padded.numel(), block_size
             )
+            cls._check_ffi_status("quantize_int4", status)
         else:
             reshaped = x_padded.view(num_blocks, block_size)
             max_abs, _ = torch.max(torch.abs(reshaped), dim=-1, keepdim=True)
@@ -398,9 +409,10 @@ class Quantizers:
                 scales_cpu.data_ptr(), ctypes.POINTER(ctypes.c_float)
             )
             out_p = ctypes.cast(unpacked.data_ptr(), ctypes.POINTER(ctypes.c_float))
-            cls._rust_lib.dequantize_int4(
+            status = cls._rust_lib.dequantize_int4(
                 data_p, scales_p, out_p, num_blocks * block_size, block_size
             )
+            cls._check_ffi_status("dequantize_int4", status)
         else:
             uq1 = packed_cpu & 0x0F
             uq2 = (packed_cpu >> 4) & 0x0F

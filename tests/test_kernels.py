@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 # pyrefly: ignore [missing-import]
 import torch
@@ -173,6 +175,34 @@ class TestQuantizers(unittest.TestCase):
                 ):
                     with self.assertRaisesRegex(ValueError, "finite values"):
                         quantize(tensor, 8)
+
+
+
+class TestRustFfiStatus(unittest.TestCase):
+    def test_nonzero_rust_status_is_never_returned_as_valid_output(self):
+        fake_library = SimpleNamespace(**{
+            name: (lambda *_args: -7)
+            for name in (
+                "quantize_binary", "dequantize_binary",
+                "quantize_ternary", "dequantize_ternary",
+                "quantize_int4", "dequantize_int4",
+            )
+        })
+        cases = [
+            (Quantizers.quantize_binary, (torch.randn(8),), {"block_size": 8}),
+            (Quantizers.dequantize_binary, (torch.zeros((1, 1), dtype=torch.uint8), torch.ones((1, 1))), {"block_size": 8, "original_size": 8}),
+            (Quantizers.quantize_ternary, (torch.randn(5),), {"block_size": 5}),
+            (Quantizers.dequantize_ternary, (torch.zeros((1, 1), dtype=torch.uint8), torch.ones((1, 1))), {"block_size": 5, "original_size": 5}),
+            (Quantizers.quantize_int4, (torch.randn(2),), {"block_size": 2}),
+            (Quantizers.dequantize_int4, (torch.zeros((1, 1), dtype=torch.uint8), torch.ones((1, 1))), {"block_size": 2, "original_size": 2}),
+        ]
+        with patch.object(Quantizers, "_rust_loaded", True), patch.object(
+            Quantizers, "_rust_lib", fake_library
+        ):
+            for operation, args, kwargs in cases:
+                with self.subTest(operation=operation.__name__):
+                    with self.assertRaisesRegex(RuntimeError, "failed with status -7"):
+                        operation(*args, **kwargs)
 
 
 if __name__ == "__main__":

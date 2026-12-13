@@ -12,7 +12,7 @@ Validate quantization and local-learning claims on reproducible workloads before
 4. Reject unsupported layouts and invalid shapes rather than returning corrupted tensors. **Implemented for all binary, ternary, INT4 and NF4 dequantizers: validate packed width, scale shape/type/finiteness, block size and original output size before native FFI or CPU decoding.**
 
 ### P1 — Measurement
-1. Add property-based round-trip tests over odd tensor lengths and block sizes.
+1. Add property-based round-trip tests over odd tensor lengths and block sizes. **Implemented:** deterministic parameterized coverage now exercises binary, ternary, INT4 and NF4 quantize/dequantize paths across short and irregular input lengths and valid packing block sizes.
 2. Benchmark quantization error, throughput and peak memory against FP16/FP32 baselines.
 3. Measure optimizer-state bytes on real parameter tensors.
 4. Validate cellular learning quality against standard backpropagation baselines; detached activations alone do not prove end-to-end O(1) memory or equivalent learning quality.

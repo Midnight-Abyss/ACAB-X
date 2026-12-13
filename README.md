@@ -96,3 +96,8 @@ See [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for prioritized gaps, implementatio
 ## Benchmark methodology
 
 The `benchmarks.reproducibility` module provides bounded warm-up/repeat measurement, summary statistics and runtime metadata capture. Use multiple measured samples and record the Python, platform, machine, PyTorch and accelerator runtime. A single wall-clock sample or a model-size projection is not measured performance evidence. Existing benchmark routines are still being migrated to this helper, so historical speedup and memory claims should be treated as unverified until rerun with the recorded methodology.
+
+
+## Reproducible quantization profiling
+
+Run `python benchmarks/profile_engine.py` to measure quantization with warm-up and repeated samples. The report includes runtime metadata and distinguishes measured latency/compression from analytical memory estimates. Results are hardware- and workload-specific; they are not portable performance guarantees.

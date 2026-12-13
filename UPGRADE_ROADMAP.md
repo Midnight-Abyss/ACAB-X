@@ -33,3 +33,11 @@ Fix correctness bugs first, then benchmark the same test vectors across backends
 
 ## Exit criteria
 Every quantizer has shape/property tests, backend parity is measured, memory claims are benchmarked rather than inferred, and distributed updates are authenticated and bounded.
+
+
+## Implementation update — 2026-12-13
+
+### Quantizer input integrity
+- Reject NaN and positive/negative infinity in input tensors before any quantization backend is called.
+
+This slice is committed to `main`. CI and regression-test status are tracked in the implementation batch report; unresolved higher-priority roadmap items remain open.

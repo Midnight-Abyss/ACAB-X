@@ -12,10 +12,17 @@ def test_measure_repeated_reports_bounded_statistics():
     assert result["stdev_seconds"] >= 0
 
 
-@pytest.mark.parametrize("kwargs", [
-    {"warmup": -1}, {"warmup": 101}, {"warmup": True},
-    {"repeats": 1}, {"repeats": 1001}, {"repeats": True},
-])
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"warmup": -1},
+        {"warmup": 101},
+        {"warmup": True},
+        {"repeats": 1},
+        {"repeats": 1001},
+        {"repeats": True},
+    ],
+)
 def test_measure_repeated_rejects_invalid_sample_configuration(kwargs):
     with pytest.raises(ValueError):
         measure_repeated(lambda: None, **kwargs)

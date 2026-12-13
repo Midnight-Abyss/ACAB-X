@@ -178,6 +178,21 @@ class TestQuantizers(unittest.TestCase):
 
 
     def test_rust_backend_matches_cpu_fallback_on_deterministic_vectors(self):
+        from pathlib import Path
+
+        previous_loaded = Quantizers._rust_loaded
+        previous_library = Quantizers._rust_lib
+        if not Quantizers._rust_loaded or Quantizers._rust_lib is None:
+            kernel_dir = Path(__file__).resolve().parents[1] / "kernels" / "target" / "release"
+            for library_name in (
+                "libacabx_kernels.so",
+                "libacabx_kernels.dylib",
+                "acabx_kernels.dll",
+            ):
+                candidate = kernel_dir / library_name
+                if candidate.is_file():
+                    Quantizers.load_rust_backend(str(candidate))
+                    break
         if not Quantizers._rust_loaded or Quantizers._rust_lib is None:
             self.skipTest(
                 "compiled Rust backend is not available in this test environment"
@@ -221,8 +236,8 @@ class TestQuantizers(unittest.TestCase):
                         native_restored, cpu_restored, rtol=1e-5, atol=1e-6
                     )
         finally:
-            Quantizers._rust_lib = rust_library
-            Quantizers._rust_loaded = True
+            Quantizers._rust_lib = previous_library
+            Quantizers._rust_loaded = previous_loaded
 
 
 class TestRustFfiStatus(unittest.TestCase):

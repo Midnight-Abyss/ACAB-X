@@ -92,8 +92,18 @@ class TestQuantizers(unittest.TestCase):
     def test_quantizers_round_trip_odd_lengths_across_block_sizes(self):
         torch.manual_seed(11)
         cases = [
-            ("binary", Quantizers.quantize_binary, Quantizers.dequantize_binary, [8, 16, 32]),
-            ("ternary", Quantizers.quantize_ternary, Quantizers.dequantize_ternary, [5, 10, 17, 32]),
+            (
+                "binary",
+                Quantizers.quantize_binary,
+                Quantizers.dequantize_binary,
+                [8, 16, 32],
+            ),
+            (
+                "ternary",
+                Quantizers.quantize_ternary,
+                Quantizers.dequantize_ternary,
+                [5, 10, 17, 32],
+            ),
             ("int4", Quantizers.quantize_int4, Quantizers.dequantize_int4, [2, 4, 16]),
             ("nf4", Quantizers.quantize_nf4, Quantizers.dequantize_nf4, [2, 4, 16]),
         ]
@@ -102,7 +112,9 @@ class TestQuantizers(unittest.TestCase):
             values = torch.randn(length)
             for name, quantize, dequantize, block_sizes in cases:
                 for block_size in block_sizes:
-                    with self.subTest(format=name, length=length, block_size=block_size):
+                    with self.subTest(
+                        format=name, length=length, block_size=block_size
+                    ):
                         packed, scales = quantize(values, block_size)
                         restored = dequantize(packed, scales, block_size, length)
                         self.assertEqual(restored.shape, values.shape)

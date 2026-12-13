@@ -179,11 +179,18 @@ class TestQuantizers(unittest.TestCase):
 
     def test_rust_backend_matches_cpu_fallback_on_deterministic_vectors(self):
         if not Quantizers._rust_loaded or Quantizers._rust_lib is None:
-            self.skipTest("compiled Rust backend is not available in this test environment")
+            self.skipTest(
+                "compiled Rust backend is not available in this test environment"
+            )
 
         cases = [
             ("binary", Quantizers.quantize_binary, Quantizers.dequantize_binary, 256),
-            ("ternary", Quantizers.quantize_ternary, Quantizers.dequantize_ternary, 250),
+            (
+                "ternary",
+                Quantizers.quantize_ternary,
+                Quantizers.dequantize_ternary,
+                250,
+            ),
             ("int4", Quantizers.quantize_int4, Quantizers.dequantize_int4, 64),
         ]
         rust_library = Quantizers._rust_lib
@@ -207,8 +214,12 @@ class TestQuantizers(unittest.TestCase):
                     )
 
                     self.assertTrue(torch.equal(native_packed, cpu_packed))
-                    torch.testing.assert_close(native_scales, cpu_scales, rtol=1e-5, atol=1e-6)
-                    torch.testing.assert_close(native_restored, cpu_restored, rtol=1e-5, atol=1e-6)
+                    torch.testing.assert_close(
+                        native_scales, cpu_scales, rtol=1e-5, atol=1e-6
+                    )
+                    torch.testing.assert_close(
+                        native_restored, cpu_restored, rtol=1e-5, atol=1e-6
+                    )
         finally:
             Quantizers._rust_lib = rust_library
             Quantizers._rust_loaded = True

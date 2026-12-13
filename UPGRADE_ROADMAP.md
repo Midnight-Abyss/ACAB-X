@@ -56,3 +56,10 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Overrides now fail closed when the requested CUDA, MPS or Rust CPU capability is not detected; an override can no longer manufacture an unavailable backend.
 - Automatic and explicit selections report the detected capability map and selection source. CPU fallback reports which accelerated backends were unavailable.
 - Added deterministic tests for invalid overrides, unavailable capabilities, valid fallback overrides and automatic selection.
+
+
+## Implementation update — 2026-12-13 (native/CPU parity gate)
+
+- Added deterministic cross-backend fixtures for binary, ternary, and INT4 quantization.
+- When the compiled Rust backend is available, CI compares packed bytes exactly and scales/reconstructed tensors within tight tolerances against the Python CPU reference.
+- Environments without the native library skip only this parity gate; the CPU correctness suite remains mandatory. NF4 remains CPU-only and is not represented as Rust-backed.

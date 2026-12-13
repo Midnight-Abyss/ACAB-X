@@ -91,3 +91,8 @@ Below are the memory consumption requirements calculated by the engine for vario
 ## Engineering roadmap
 
 See [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for prioritized gaps, implementation order and release gates.
+
+
+## Benchmark methodology
+
+The `benchmarks.reproducibility` module provides bounded warm-up/repeat measurement, summary statistics and runtime metadata capture. Use multiple measured samples and record the Python, platform, machine, PyTorch and accelerator runtime. A single wall-clock sample or a model-size projection is not measured performance evidence. Existing benchmark routines are still being migrated to this helper, so historical speedup and memory claims should be treated as unverified until rerun with the recorded methodology.

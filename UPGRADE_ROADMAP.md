@@ -83,3 +83,8 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 
 - The quantization profiling suite now uses bounded warm-up and repeated-sample measurements and reports min/median/max latency plus runtime metadata (Python, platform, machine, processor, PyTorch and accelerator runtime).
 - Compression ratios and analytical model-memory estimates remain separately labeled; projections are no longer presented as benchmark measurements. This run is CPU-input by default; accelerator synchronization and memory-peak profiling still require explicit workload/device adoption.
+
+
+## Cloud experimentation plan — 2026-12-14
+
+A project-specific alternatives matrix and prioritized, non-linear implementation path is maintained in [docs/EXPERIMENTAL_ALTERNATIVES.md](docs/EXPERIMENTAL_ALTERNATIVES.md). The plan separates low-risk local contract work, opt-in cloud prototypes, and production-only validation. No paid AWS resources or external provider accounts were provisioned as part of this planning commit. Local/offline behavior remains the baseline; provider migrations require parity tests and explicit operational approval.

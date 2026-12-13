@@ -176,7 +176,6 @@ class TestQuantizers(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "finite values"):
                         quantize(tensor, 8)
 
-
     def test_rust_backend_matches_cpu_fallback_on_deterministic_vectors(self):
         from pathlib import Path
 

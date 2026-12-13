@@ -18,15 +18,18 @@ def test_remote_job_pins_image_and_workload_and_bounds_execution():
     assert job["command"][0] == "python"
 
 
-@pytest.mark.parametrize("changes", [
-    {"provider": "unknown"},
-    {"image_digest": "latest"},
-    {"workload": b""},
-    {"command": []},
-    {"timeout_seconds": 0},
-    {"timeout_seconds": 7201},
-    {"output_prefix": "../escape"},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"provider": "unknown"},
+        {"image_digest": "latest"},
+        {"workload": b""},
+        {"command": []},
+        {"timeout_seconds": 0},
+        {"timeout_seconds": 7201},
+        {"output_prefix": "../escape"},
+    ],
+)
 def test_remote_job_rejects_unsafe_or_unbounded_configuration(changes):
     values = {
         "provider": "runpod",

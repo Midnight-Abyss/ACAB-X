@@ -2,6 +2,8 @@
 # Measures throughput (tokens/sec), peak memory consumption, and optimization savings.
 
 import json
+import time
+
 import torch
 import torch.nn as nn
 from runtime.cellular_layer import CellularLayer

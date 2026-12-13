@@ -71,3 +71,9 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - **P1 — Reproducibility:** pin compiler/toolchain and hardware metadata; run deterministic benchmarks with warm-up, repeated samples, memory peaks and correctness gates.
 - **P2 — Portability:** add CI coverage on Windows, Linux and macOS with explicit unavailable-capability reporting.
 - **P3 — Performance claims:** publish measured results only; current quantization and throughput figures must remain labeled as implementation targets or measured results with reproducible commands.
+
+
+## Implementation update — 2026-12-14 (reproducible benchmark primitives)
+
+- Added warm-up plus repeated-sample measurement with min/median/mean/max/standard deviation, bounded configuration validation, optional per-sample synchronization hooks, and Python/platform/CPU/runtime metadata.
+- Added tests for statistics, hooks and invalid configurations. Existing performance figures are not retroactively reclassified as reproducible results; the profiling suite still needs to adopt these helpers and publish workload/hardware metadata with every result.

@@ -24,6 +24,8 @@ class Quantizers:
             raise TypeError("x must be a torch.Tensor")
         if x.ndim != 1:
             raise ValueError("quantizers accept one-dimensional tensors only")
+        if not torch.is_floating_point(x):
+            raise TypeError("quantizer input tensor must use a floating-point dtype")
         if x.numel() == 0:
             raise ValueError("cannot quantize an empty tensor")
         if not bool(torch.isfinite(x).all().item()):

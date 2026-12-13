@@ -1,4 +1,7 @@
-# ACAB-X: Adaptive Cellular Asynchronous Backpropagation
+# Kestrel
+
+A hardware-aware experimental training engine with compressed quantization and adaptive execution backends.
+
 
 ACAB-X is a hardware-native, highly optimized training engine designed to train, fine-tune, or adapter-train massive large language models (7B to 120B+ parameters) on commodity consumer devices, workstations, and decentralized P2P clusters.
 

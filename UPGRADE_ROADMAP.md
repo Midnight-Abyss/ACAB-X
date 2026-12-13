@@ -77,3 +77,9 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 
 - Added warm-up plus repeated-sample measurement with min/median/mean/max/standard deviation, bounded configuration validation, optional per-sample synchronization hooks, and Python/platform/CPU/runtime metadata.
 - Added tests for statistics, hooks and invalid configurations. Existing performance figures are not retroactively reclassified as reproducible results; the profiling suite still needs to adopt these helpers and publish workload/hardware metadata with every result.
+
+
+## Implementation update — 2026-12-14 (benchmark suite adoption)
+
+- The quantization profiling suite now uses bounded warm-up and repeated-sample measurements and reports min/median/max latency plus runtime metadata (Python, platform, machine, processor, PyTorch and accelerator runtime).
+- Compression ratios and analytical model-memory estimates remain separately labeled; projections are no longer presented as benchmark measurements. This run is CPU-input by default; accelerator synchronization and memory-peak profiling still require explicit workload/device adoption.

@@ -16,7 +16,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
         self.assertEqual(packed.dtype, torch.uint8)
         self.assertEqual(scales.shape, (1, 1))
 
-
     def test_non_contiguous_input_matches_contiguous_reference(self):
         base = torch.tensor([1.0, 99.0, -1.0, 99.0, 0.5, 99.0, -0.5, 99.0])
         non_contiguous = base[::2]

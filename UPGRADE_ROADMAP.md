@@ -93,3 +93,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 ## Cloud experiment implementation — 2026-12-14
 
 - Added a bounded remote benchmark job manifest for Modal, RunPod or SageMaker. It pins the image digest, hashes workload input, validates argv and caps runtime; it prepares metadata only and does not launch paid compute.
+
+
+## Implementation update — 2026-12-14 (non-contiguous and accelerator device contracts)
+
+- Added a regression proving non-contiguous CPU tensor views quantize identically to their contiguous copies.
+- Added conditional CUDA/MPS device-preservation tests. They skip explicitly when no accelerator is present; the standard CPU CI run does not claim accelerator validation.
+- Full numerical parity across CUDA/MPS/Rust remains a separate hardware-backed release gate.

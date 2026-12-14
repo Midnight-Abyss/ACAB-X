@@ -21,8 +21,12 @@ class TestQuantizerInputValidation(unittest.TestCase):
         base = torch.tensor([1.0, 99.0, -1.0, 99.0, 0.5, 99.0, -0.5, 99.0])
         non_contiguous = base[::2]
         self.assertFalse(non_contiguous.is_contiguous())
-        packed_view, scales_view = Quantizers.quantize_int4(non_contiguous, block_size=4)
-        packed_copy, scales_copy = Quantizers.quantize_int4(non_contiguous.contiguous(), block_size=4)
+        packed_view, scales_view = Quantizers.quantize_int4(
+            non_contiguous, block_size=4
+        )
+        packed_copy, scales_copy = Quantizers.quantize_int4(
+            non_contiguous.contiguous(), block_size=4
+        )
         self.assertTrue(torch.equal(packed_view, packed_copy))
         self.assertTrue(torch.equal(scales_view, scales_copy))
 

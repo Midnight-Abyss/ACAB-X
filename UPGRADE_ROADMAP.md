@@ -169,3 +169,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 
 - Added a cross-quantizer regression proving that finite float64 inputs outside the finite float32 range are rejected by binary, ternary, INT4, and NF4 entry points before native-kernel conversion.
 - This specifically exercises the Python-to-native float32 boundary; it does not substitute for hardware-backed CUDA/MPS qualification or randomized differential parity testing.
+
+
+## Validation update — 2026-12-15 (expanded Rust/Python differential matrix)
+
+- Expanded native-versus-reference comparisons across eight deterministic seeds, five tensor lengths (including partial final blocks), and the binary, ternary and INT4 native formats.
+- The matrix compares packed bytes exactly, scales within a tight numeric tolerance, and reconstructed outputs within the same tolerance. It includes signed zero and small-magnitude values.
+- NF4 remains Python-only in the current native differential suite because no Rust NF4 entrypoint is exposed. This test matrix is not randomized fuzzing, accelerator qualification or proof of training-level numerical stability.
+- README claims have been narrowed to the quantization/runtime behavior currently represented by code and CI; historical model-scale, constant-activation-memory and distributed-training projections are not validated capabilities.

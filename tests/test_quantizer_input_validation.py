@@ -124,18 +124,24 @@ class TestQuantizerInputValidation(unittest.TestCase):
                     decoder(packed.flatten(), scales, block_size=8, original_size=8)
             with self.subTest(decoder=decoder.__name__, invalid="packed dtype"):
                 with self.assertRaisesRegex(ValueError, "torch.uint8"):
-                    decoder(packed.to(torch.int16), scales, block_size=8, original_size=8)
+                    decoder(
+                        packed.to(torch.int16), scales, block_size=8, original_size=8
+                    )
             with self.subTest(decoder=decoder.__name__, invalid="scale shape"):
                 with self.assertRaisesRegex(ValueError, "scales shape"):
                     decoder(packed, scales.repeat(2, 1), block_size=8, original_size=8)
             with self.subTest(decoder=decoder.__name__, invalid="negative scale"):
                 with self.assertRaisesRegex(ValueError, "finite, non-negative"):
-                    decoder(packed, -torch.ones_like(scales), block_size=8, original_size=8)
+                    decoder(
+                        packed, -torch.ones_like(scales), block_size=8, original_size=8
+                    )
             with self.subTest(decoder=decoder.__name__, invalid="nonfinite scale"):
                 invalid_scales = scales.clone()
                 invalid_scales[0, 0] = float("nan")
                 with self.assertRaisesRegex(ValueError, "finite, non-negative"):
                     decoder(packed, invalid_scales, block_size=8, original_size=8)
             with self.subTest(decoder=decoder.__name__, invalid="original size"):
-                with self.assertRaisesRegex(ValueError, "between 1 and packed capacity"):
+                with self.assertRaisesRegex(
+                    ValueError, "between 1 and packed capacity"
+                ):
                     decoder(packed, scales, block_size=8, original_size=9)

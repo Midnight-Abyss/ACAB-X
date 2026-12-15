@@ -135,3 +135,9 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added a total tensor-element ceiling in addition to the per-block ceiling. Quantization rejects oversized source tensors before scanning/copying; dequantization rejects packed metadata whose decoded capacity would exceed the configured bound before allocating output tensors.
 - Added regression coverage across binary, ternary, INT4, and NF4 paths.
 - The current ceiling is 16,777,216 elements (64 MiB for one float32 tensor). Peak process memory can be higher because algorithms create intermediate tensors; this is a per-tensor logical bound, not a process-wide memory quota.
+
+
+## Implementation refinement — 2026-12-15 (ternary packed-byte canonicality)
+
+- Ternary encoding stores five base-3 digits in one byte, so only values 0 through 242 are canonical. Dequantization now rejects unused byte values 243 through 255 rather than silently interpreting them as a truncated digit sequence.
+- Added a malformed-byte regression. This complements the aggregate tensor-element bound and metadata validation.

@@ -619,14 +619,14 @@ mod ffi_pointer_boundary_tests {
     fn binary_kernels_reject_null_pointers_before_slice_construction() {
         let input = [0.0f32; 8];
         let mut packed = [0u8; 1];
-        let scales = [1.0f32; 1];
+        let mut scales = [1.0f32; 1];
         let mut output = [0.0f32; 8];
 
         assert_eq!(
             quantize_binary(
                 std::ptr::null(),
                 packed.as_mut_ptr(),
-                scales.as_ptr() as *mut f32,
+                scales.as_mut_ptr(),
                 8,
                 8,
             ),
@@ -636,7 +636,7 @@ mod ffi_pointer_boundary_tests {
             quantize_binary(
                 input.as_ptr(),
                 std::ptr::null_mut(),
-                scales.as_ptr() as *mut f32,
+                scales.as_mut_ptr(),
                 8,
                 8,
             ),
@@ -686,11 +686,11 @@ mod ffi_pointer_boundary_tests {
 
     #[test]
     fn binary_kernels_reject_misaligned_float_pointers() {
-        let bytes = [0u8; 40];
-        let misaligned = unsafe { bytes.as_ptr().add(1) as *const f32 };
-        let misaligned_mut = unsafe { bytes.as_ptr().add(1) as *mut f32 };
+        let mut bytes = [0u8; 40];
+        let misaligned_mut = unsafe { bytes.as_mut_ptr().add(1) as *mut f32 };
+        let misaligned = misaligned_mut as *const f32;
         let mut packed = [0u8; 1];
-        let scales = [1.0f32; 1];
+        let mut scales = [1.0f32; 1];
         let mut output = [0.0f32; 8];
         let input = [0.0f32; 8];
 
@@ -698,7 +698,7 @@ mod ffi_pointer_boundary_tests {
             quantize_binary(
                 misaligned,
                 packed.as_mut_ptr(),
-                scales.as_ptr() as *mut f32,
+                scales.as_mut_ptr(),
                 8,
                 8,
             ),

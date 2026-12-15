@@ -10,6 +10,7 @@ from typing import Tuple
 
 
 _MAX_BLOCK_SIZE = 1_048_576
+_MAX_TENSOR_ELEMENTS = 16_777_216  # Bound decoded float32 working sets to 64 MiB per tensor.
 
 # Dynamically import torch to satisfy static analyzers in environments without torch installed
 torch = importlib.import_module("torch")
@@ -37,6 +38,10 @@ class Quantizers:
             raise TypeError("quantizer input tensor must use a floating-point dtype")
         if x.numel() == 0:
             raise ValueError("cannot quantize an empty tensor")
+        if x.numel() > _MAX_TENSOR_ELEMENTS:
+            raise ValueError(
+                f"tensor element count must not exceed {_MAX_TENSOR_ELEMENTS}"
+            )
         if not bool(torch.isfinite(x).all().item()):
             raise ValueError("input tensor must contain only finite values")
         if (
@@ -85,6 +90,10 @@ class Quantizers:
         num_blocks = packed.shape[0]
         if num_blocks <= 0:
             raise ValueError("packed tensor must contain at least one block")
+        if num_blocks * block_size > _MAX_TENSOR_ELEMENTS:
+            raise ValueError(
+                f"decoded tensor element count must not exceed {_MAX_TENSOR_ELEMENTS}"
+            )
         if packing_factor == 8:
             expected_width = block_size // 8
         elif packing_factor == 5:

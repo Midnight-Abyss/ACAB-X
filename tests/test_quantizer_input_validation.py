@@ -94,3 +94,17 @@ class TestQuantizerInputValidation(unittest.TestCase):
             with self.subTest(quantizer=name):
                 with self.assertRaisesRegex(ValueError, "must not exceed"):
                     operation(source, block_size=1 << 30)
+
+    def test_all_dequantizers_reject_excessive_block_sizes_before_decoding(self):
+        operations = (
+            ("binary", Quantizers.dequantize_binary, 8),
+            ("ternary", Quantizers.dequantize_ternary, 5),
+            ("int4", Quantizers.dequantize_int4, 2),
+            ("nf4", Quantizers.dequantize_nf4, 2),
+        )
+        packed = torch.zeros((1, 1), dtype=torch.uint8)
+        scales = torch.ones((1, 1), dtype=torch.float32)
+        for name, operation, _packing_factor in operations:
+            with self.subTest(quantizer=name):
+                with self.assertRaisesRegex(ValueError, "must not exceed"):
+                    operation(packed, scales, block_size=1 << 30, original_size=1)

@@ -190,3 +190,22 @@ class TestQuantizerInputValidation(unittest.TestCase):
         scales = torch.ones((1, 1), dtype=torch.float32)
         with self.assertRaisesRegex(ValueError, "five base-3 digits"):
             Quantizers.dequantize_ternary(packed, scales, block_size=5, original_size=5)
+
+
+    def test_quantizers_reject_padded_working_set_over_limit(self):
+        original_limit = quantizer_module._MAX_TENSOR_ELEMENTS
+        quantizer_module._MAX_TENSOR_ELEMENTS = 64
+        try:
+            operations = (
+                Quantizers.quantize_binary,
+                Quantizers.quantize_ternary,
+                Quantizers.quantize_int4,
+                Quantizers.quantize_nf4,
+            )
+            source = torch.zeros(60, dtype=torch.float32)
+            for operation in operations:
+                with self.subTest(quantizer=operation.__name__):
+                    with self.assertRaisesRegex(ValueError, "padded tensor element count"):
+                        operation(source, block_size=40)
+        finally:
+            quantizer_module._MAX_TENSOR_ELEMENTS = original_limit

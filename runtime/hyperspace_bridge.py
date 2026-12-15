@@ -56,6 +56,41 @@ def _validate_layer_id(layer_id: int) -> None:
         raise ValueError("layer_id must be a non-negative integer")
 
 
+def _read_bounded_json_response(response: Any) -> Any:
+    """Read a streamed JSON response without exceeding the configured byte budget."""
+    try:
+        headers = getattr(response, "headers", {})
+        content_length = headers.get("Content-Length") if headers else None
+        if content_length is not None:
+            try:
+                if int(content_length) > _MAX_RESPONSE_BYTES:
+                    return None
+            except (TypeError, ValueError):
+                return None
+
+        chunks = []
+        total = 0
+        iterator = getattr(response, "iter_content", None)
+        if callable(iterator):
+            for chunk in iterator(chunk_size=64 * 1024):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > _MAX_RESPONSE_BYTES:
+                    return None
+                chunks.append(chunk)
+        else:
+            body = getattr(response, "content", b"")
+            if not isinstance(body, bytes) or len(body) > _MAX_RESPONSE_BYTES:
+                return None
+            chunks.append(body)
+        return json.loads(b"".join(chunks))
+    finally:
+        close = getattr(response, "close", None)
+        if callable(close):
+            close()
+
+
 def _validate_scales(scales: Any) -> list[float]:
     if not isinstance(scales, (list, tuple)) or len(scales) > _MAX_SCALES:
         raise ValueError("scales must be a bounded list of finite non-negative numbers")
@@ -102,9 +137,15 @@ class HyperspaceBridge:
                 f"{self.pod_url}/health",
                 timeout=3,
                 allow_redirects=False,
+                stream=True,
             )
-            self.connected = res.status_code == 200
-            return self.connected
+            try:
+                self.connected = res.status_code == 200
+                return self.connected
+            finally:
+                close = getattr(res, "close", None)
+                if callable(close):
+                    close()
         except Exception:
             self.connected = False
             return False
@@ -141,7 +182,12 @@ class HyperspaceBridge:
                 timeout=5,
                 allow_redirects=False,
             )
-            return res.status_code == 200
+            try:
+                return res.status_code == 200
+            finally:
+                close = getattr(res, "close", None)
+                if callable(close):
+                    close()
         except Exception as exc:
             if self.debug:
                 print(
@@ -163,19 +209,14 @@ class HyperspaceBridge:
                 f"{self.pod_url}/layers/{layer_id}",
                 timeout=5,
                 allow_redirects=False,
+                stream=True,
             )
             if res.status_code != 200:
+                close = getattr(res, "close", None)
+                if callable(close):
+                    close()
                 return b"", []
-            headers = getattr(res, "headers", {})
-            content_length = headers.get("Content-Length") if headers else None
-            if content_length is not None:
-                try:
-                    if int(content_length) > _MAX_RESPONSE_BYTES:
-                        return b"", []
-                except (TypeError, ValueError):
-                    return b"", []
-
-            data = res.json()
+            data = _read_bounded_json_response(res)
             if not isinstance(data, dict):
                 return b"", []
             encoded = data.get("weight_deltas_hex")
@@ -188,7 +229,7 @@ class HyperspaceBridge:
                 return b"", []
             scales = _validate_scales(data.get("scales"))
             return bytes.fromhex(encoded), scales
-        except (TypeError, ValueError, UnicodeError):
+        except (TypeError, ValueError, UnicodeError, RecursionError):
             return b"", []
         except Exception as exc:
             if self.debug:

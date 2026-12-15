@@ -141,3 +141,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 
 - Ternary encoding stores five base-3 digits in one byte, so only values 0 through 242 are canonical. Dequantization now rejects unused byte values 243 through 255 rather than silently interpreting them as a truncated digit sequence.
 - Added a malformed-byte regression. This complements the aggregate tensor-element bound and metadata validation.
+
+
+## Implementation update — 2026-12-15 (Rust quantizer FFI boundary validation)
+
+- All exported Rust quantize/dequantize entrypoints now reject zero, oversized, overflowing or packing-incompatible dimensions before constructing raw slices. The shared layout validator bounds both source and padded tensor elements, and f32 pointers are checked for alignment.
+- Removed an unnecessary mutable Rust slice cast over the caller's read-only INT4 scale buffer.
+- Python quantizers now enforce the same padded-working-set ceiling before allocation, keeping CPU and Rust backend contracts aligned.
+- Added Rust FFI boundary tests using extreme dimensions and Python regressions for padding that would exceed the configured working-set ceiling.
+- FFI callers must still supply valid, correctly sized allocations for each pointer; raw C ABI pointers do not carry allocation lengths, so this validation cannot prove caller buffer capacity or provenance.

@@ -108,3 +108,9 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Apple Silicon CPU identification is separate from PyTorch MPS availability. Backend selection now requires the explicit `mps_available` runtime capability rather than the presence of Apple Silicon hardware alone.
 - Added backend-selection regressions for NVIDIA hardware without CUDA runtime and Apple Silicon without MPS runtime.
 - This prevents false-positive accelerator selection. It does not establish numerical parity or performance on physical CUDA/MPS devices; hardware-backed qualification remains outstanding.
+
+
+## Implementation update — 2026-12-15 (quantizer input contract matrix)
+
+- Expanded CPU regression coverage across binary, ternary, INT4 and NF4 entrypoints for empty tensors, NaN, positive/negative infinity, boolean block sizes and non-positive block sizes.
+- This verifies that every public quantizer enforces the shared input contract before computation. It does not replace native Rust parity or physical CUDA/MPS qualification, which remain hardware/runtime-dependent release gates.

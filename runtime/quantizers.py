@@ -132,6 +132,10 @@ class Quantizers:
             (scales >= 0).all().item()
         ):
             raise ValueError("scales must contain finite, non-negative values")
+        # Decoders narrow scales to float32 for reconstruction and native FFI.
+        # Finite float64 values can overflow during that conversion.
+        if not bool(torch.isfinite(scales.to(dtype=torch.float32)).all().item()):
+            raise ValueError("scale values must be representable as finite float32")
 
     @classmethod
     def load_rust_backend(cls, dll_path: str):

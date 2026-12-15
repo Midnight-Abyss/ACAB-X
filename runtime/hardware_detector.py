@@ -60,6 +60,8 @@ class HardwareDetector:
     def detect_gpus(self) -> Dict[str, Any]:
         gpu_info = {
             "nvidia_cuda": False,
+            "nvidia_hardware_detected": False,
+            "mps_available": False,
             "nvidia_device_count": 0,
             "nvidia_devices": [],
             "apple_silicon": False,
@@ -73,6 +75,7 @@ class HardwareDetector:
             torch = importlib.import_module("torch")
             if torch.cuda.is_available():
                 gpu_info["nvidia_cuda"] = True
+                gpu_info["nvidia_hardware_detected"] = True
                 gpu_info["nvidia_device_count"] = torch.cuda.device_count()
                 gpu_info["nvidia_devices"] = [
                     torch.cuda.get_device_name(i)
@@ -83,6 +86,7 @@ class HardwareDetector:
             # Apple Silicon MPS Check
             if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
                 gpu_info["apple_silicon"] = True
+                gpu_info["mps_available"] = True
                 gpu_info["providers"].append("Apple Silicon MPS")
         except ImportError:
             if self.debug:
@@ -92,7 +96,7 @@ class HardwareDetector:
                 )
 
         # Check via nvidia-smi if torch not installed/available
-        if not gpu_info["nvidia_cuda"] and shutil.which("nvidia-smi"):
+        if not gpu_info["nvidia_hardware_detected"] and shutil.which("nvidia-smi"):
             try:
                 res = subprocess.run(
                     ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
@@ -101,7 +105,7 @@ class HardwareDetector:
                     timeout=5,
                 )
                 if res.returncode == 0:
-                    gpu_info["nvidia_cuda"] = True
+                    gpu_info["nvidia_hardware_detected"] = True
                     devices = [
                         line.strip() for line in res.stdout.splitlines() if line.strip()
                     ]
@@ -122,7 +126,7 @@ class HardwareDetector:
                 )
                 if "Apple" in res.stdout:
                     gpu_info["apple_silicon"] = True
-                    gpu_info["providers"].append("Apple Silicon CPU")
+                    gpu_info["providers"].append("Apple Silicon CPU (MPS not verified)")
             except Exception:
                 pass
 
@@ -184,10 +188,12 @@ def main():
         print("\n--- GPU & Accelerators ---")
         gpu = summary["gpu"]
         print(f"  CUDA Available     : {gpu['nvidia_cuda']}")
+        print(f"  NVIDIA Hardware    : {gpu['nvidia_hardware_detected']}")
         print(f"  CUDA Device Count  : {gpu['nvidia_device_count']}")
         if gpu["nvidia_devices"]:
             print(f"  Devices            : {', '.join(gpu['nvidia_devices'])}")
         print(f"  Apple Silicon      : {gpu['apple_silicon']}")
+        print(f"  MPS Runtime Ready  : {gpu['mps_available']}")
         print(f"  AMD ROCm           : {gpu['rocm']}")
         print(
             f"  Detected Providers : {', '.join(gpu['providers']) if gpu['providers'] else 'None (CPU-only)'}"

@@ -50,7 +50,9 @@ class Quantizers:
         # can overflow during the later .float() conversion and otherwise cross
         # the FFI boundary as infinity.
         if not bool(torch.isfinite(x.to(dtype=torch.float32)).all().item()):
-            raise ValueError("input tensor values must be representable as finite float32")
+            raise ValueError(
+                "input tensor values must be representable as finite float32"
+            )
         if (
             not isinstance(block_size, int)
             or isinstance(block_size, bool)

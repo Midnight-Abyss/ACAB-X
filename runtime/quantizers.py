@@ -8,6 +8,9 @@ import platform
 import importlib
 from typing import Tuple
 
+
+_MAX_BLOCK_SIZE = 1_048_576
+
 # Dynamically import torch to satisfy static analyzers in environments without torch installed
 torch = importlib.import_module("torch")
 
@@ -42,6 +45,8 @@ class Quantizers:
             or block_size <= 0
         ):
             raise ValueError("block_size must be a positive integer")
+        if block_size > _MAX_BLOCK_SIZE:
+            raise ValueError("block_size must not exceed " + str(_MAX_BLOCK_SIZE))
         if packing_factor > 1 and block_size % packing_factor != 0:
             raise ValueError(f"block_size must be divisible by {packing_factor}")
 
@@ -67,6 +72,8 @@ class Quantizers:
             or block_size <= 0
         ):
             raise ValueError("block_size must be a positive integer")
+        if block_size > _MAX_BLOCK_SIZE:
+            raise ValueError("block_size must not exceed " + str(_MAX_BLOCK_SIZE))
         if (
             packing_factor > 1
             and packing_factor != 5

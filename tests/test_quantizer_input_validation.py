@@ -80,3 +80,17 @@ class TestQuantizerInputValidation(unittest.TestCase):
             with self.subTest(quantizer=name, block_size=0):
                 with self.assertRaisesRegex(ValueError, "positive integer"):
                     operation(source, block_size=0)
+
+
+    def test_all_quantizers_reject_excessive_block_sizes_before_allocation(self):
+        operations = (
+            ("binary", Quantizers.quantize_binary),
+            ("ternary", Quantizers.quantize_ternary),
+            ("int4", Quantizers.quantize_int4),
+            ("nf4", Quantizers.quantize_nf4),
+        )
+        source = torch.tensor([1.0, -1.0], dtype=torch.float32)
+        for name, operation in operations:
+            with self.subTest(quantizer=name):
+                with self.assertRaisesRegex(ValueError, "must not exceed"):
+                    operation(source, block_size=1 << 30)

@@ -56,6 +56,12 @@ class Quantizers:
             raise ValueError("block_size must not exceed " + str(_MAX_BLOCK_SIZE))
         if packing_factor > 1 and block_size % packing_factor != 0:
             raise ValueError(f"block_size must be divisible by {packing_factor}")
+        num_blocks = 1 + (x.numel() - 1) // block_size
+        padded_elements = num_blocks * block_size
+        if padded_elements > _MAX_TENSOR_ELEMENTS:
+            raise ValueError(
+                f"padded tensor element count must not exceed {_MAX_TENSOR_ELEMENTS}"
+            )
 
     @staticmethod
     def _validate_packed_input(

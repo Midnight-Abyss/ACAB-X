@@ -22,7 +22,9 @@ def _validate_pod_url(value: str) -> str:
         raise ValueError("Hyperspace pod URL must be a non-empty absolute URL")
     raw = value.strip()
     if any(ord(char) <= 0x20 or ord(char) == 0x7F for char in raw) or "\\" in raw:
-        raise ValueError("Hyperspace pod URL contains invalid whitespace or control characters")
+        raise ValueError(
+            "Hyperspace pod URL contains invalid whitespace or control characters"
+        )
     try:
         parsed = urlsplit(raw)
         port = parsed.port
@@ -31,7 +33,9 @@ def _validate_pod_url(value: str) -> str:
     if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
         raise ValueError("Hyperspace pod URL must use HTTP or HTTPS and include a host")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
-        raise ValueError("Hyperspace pod URL must not contain credentials, query or fragment")
+        raise ValueError(
+            "Hyperspace pod URL must not contain credentials, query or fragment"
+        )
     if parsed.path not in {"", "/"}:
         raise ValueError("Hyperspace pod URL must be an origin without a path")
     if port is not None and not 1 <= port <= 65535:
@@ -44,7 +48,9 @@ def _validate_pod_url(value: str) -> str:
         except ValueError:
             loopback = hostname == "localhost"
         if not loopback:
-            raise ValueError("Unencrypted HTTP is permitted only for loopback development endpoints")
+            raise ValueError(
+                "Unencrypted HTTP is permitted only for loopback development endpoints"
+            )
 
     host_for_url = f"[{hostname}]" if ":" in hostname else hostname
     authority = host_for_url + (f":{port}" if port is not None else "")

@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+import runtime.hyperspace_bridge as bridge_module
 from runtime.hyperspace_bridge import HyperspaceBridge
 
 
@@ -73,7 +74,8 @@ def test_health_probe_does_not_follow_redirects():
     assert response.closed
 
 
-def test_sync_payload_is_validated_before_network_access():
+def test_sync_payload_is_validated_before_network_access(monkeypatch):
+    monkeypatch.setattr(bridge_module, "_MAX_DELTA_BYTES", 4)
     requests = FakeRequests()
     bridge = HyperspaceBridge()
     bridge.requests = requests
@@ -84,7 +86,7 @@ def test_sync_payload_is_validated_before_network_access():
     with pytest.raises(ValueError, match="finite"):
         bridge.sync_layer_deltas(1, b"delta", [float("nan")])
     with pytest.raises(ValueError, match="16 MiB"):
-        bridge.sync_layer_deltas(1, b"x" * (16 * 1024 * 1024 + 1), [1.0])
+        bridge.sync_layer_deltas(1, b"12345", [1.0])
     assert requests.calls == []
 
 
@@ -117,8 +119,9 @@ def test_fetch_validates_response_and_closes_stream():
     assert response.closed
 
 
-def test_fetch_rejects_oversized_chunked_response_and_closes_stream():
-    response = FakeResponse(chunks=[b"x" * (32 * 1024 * 1024 + 1)])
+def test_fetch_rejects_oversized_chunked_response_and_closes_stream(monkeypatch):
+    monkeypatch.setattr(bridge_module, "_MAX_RESPONSE_BYTES", 1024)
+    response = FakeResponse(chunks=[b"x" * 1025])
     requests = FakeRequests(get_response=response)
     bridge = HyperspaceBridge()
     bridge.requests = requests

@@ -163,3 +163,9 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 
 - The unit-test workflow now installs PyTorch from the official CPU wheel index and installs general dependencies separately from PyPI. CI does not exercise CUDA kernels on its CPU-only runner, so downloading CUDA runtime packages was unnecessary overhead.
 - Conditional CUDA/MPS tests remain capability-gated and explicitly skipped when hardware is unavailable; this change does not claim accelerator qualification.
+
+
+## Validation update — 2026-12-15 (quantizer FFI representability)
+
+- Added a cross-quantizer regression proving that finite float64 inputs outside the finite float32 range are rejected by binary, ternary, INT4, and NF4 entry points before native-kernel conversion.
+- This specifically exercises the Python-to-native float32 boundary; it does not substitute for hardware-backed CUDA/MPS qualification or randomized differential parity testing.

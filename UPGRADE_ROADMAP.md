@@ -157,3 +157,9 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Rust quantizers now reject non-finite source values before writing outputs; dequantizers reject non-finite or negative scales. The ternary decoder rejects packed bytes above 242, matching the five-base-3-digit canonical range already enforced by the Python wrapper.
 - Added Rust unit tests for NaN/Inf input, invalid scales and noncanonical ternary bytes.
 - These checks validate numeric representation at the ABI boundary; they still cannot verify the actual allocation lengths behind raw pointers supplied by an external caller.
+
+
+## CI efficiency update — 2026-12-15 (CPU-only test dependency)
+
+- The unit-test workflow now installs PyTorch from the official CPU wheel index and installs general dependencies separately from PyPI. CI does not exercise CUDA kernels on its CPU-only runner, so downloading CUDA runtime packages was unnecessary overhead.
+- Conditional CUDA/MPS tests remain capability-gated and explicitly skipped when hardware is unavailable; this change does not claim accelerator qualification.

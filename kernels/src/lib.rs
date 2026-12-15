@@ -345,12 +345,12 @@ pub extern "C" fn quantize_int4(
             let idx2 = i * 2 + 1;
 
             let val1 = if idx1 < block.len() {
-                ((block[idx1] / scale).round() as i32).clamp(-8, 7)
+                ((block[idx1] / scale).round_ties_even() as i32).clamp(-8, 7)
             } else {
                 0
             };
             let val2 = if idx2 < block.len() {
-                ((block[idx2] / scale).round() as i32).clamp(-8, 7)
+                ((block[idx2] / scale).round_ties_even() as i32).clamp(-8, 7)
             } else {
                 0
             };
@@ -580,5 +580,31 @@ mod ffi_numeric_boundary_tests {
             dequantize_ternary(data.as_ptr(), scales.as_ptr(), output.as_mut_ptr(), 5, 5),
             -1
         );
+    }
+}
+
+
+#[cfg(test)]
+mod int4_rounding_parity_tests {
+    use super::*;
+
+    #[test]
+    fn int4_uses_ties_to_even_rounding_like_pytorch() {
+        let input = [7.0f32, 0.5, 1.5, -0.5, -1.5, 2.5, -2.5, 0.0];
+        let mut packed = [0u8; 4];
+        let mut scales = [0.0f32; 1];
+        assert_eq!(
+            quantize_int4(
+                input.as_ptr(),
+                packed.as_mut_ptr(),
+                scales.as_mut_ptr(),
+                input.len(),
+                input.len(),
+            ),
+            0
+        );
+        assert_eq!(scales[0], 1.0);
+        let expected = [0x08, 0x0A, 0x0E, 0x08];
+        assert_eq!(packed, expected);
     }
 }

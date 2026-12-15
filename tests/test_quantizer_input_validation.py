@@ -108,7 +108,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "must not exceed"):
                     operation(packed, scales, block_size=1 << 30, original_size=1)
 
-
     def test_all_dequantizers_reject_malformed_packed_metadata(self):
         cases = (
             (Quantizers.quantize_binary, Quantizers.dequantize_binary),
@@ -129,7 +128,9 @@ class TestQuantizerInputValidation(unittest.TestCase):
                     )
             with self.subTest(decoder=decoder.__name__, invalid="scale shape"):
                 with self.assertRaisesRegex(ValueError, "scales shape"):
-                    decoder(packed, scales.repeat(2, 1), block_size=8, original_size=8)
+                    decoder(
+                        packed, scales.repeat(2, 1), block_size=8, original_size=8
+                    )
             with self.subTest(decoder=decoder.__name__, invalid="negative scale"):
                 with self.assertRaisesRegex(ValueError, "finite, non-negative"):
                     decoder(

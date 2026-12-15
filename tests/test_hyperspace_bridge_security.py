@@ -106,8 +106,12 @@ class HyperspaceBridgeSecurityTests(unittest.TestCase):
         self.assertEqual(options["json"]["scales"], [1.0, 0.5])
 
     def test_fetch_validates_response_and_closes_stream(self):
-        payload = json.dumps({"weight_deltas_hex": "616263", "scales": [1, 0.5]}).encode()
-        response = FakeResponse(body=payload, headers={"Content-Length": str(len(payload))})
+        payload = json.dumps(
+            {"weight_deltas_hex": "616263", "scales": [1, 0.5]}
+        ).encode()
+        response = FakeResponse(
+            body=payload, headers={"Content-Length": str(len(payload))}
+        )
         requests = FakeRequests(get_response=response)
         bridge = HyperspaceBridge()
         bridge.requests = requests

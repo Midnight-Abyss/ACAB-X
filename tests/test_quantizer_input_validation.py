@@ -254,3 +254,19 @@ class TestQuantizerInputValidation(unittest.TestCase):
             original_size=source.numel(),
         )
         self.assertEqual(restored.dtype, torch.float32)
+
+
+    def test_all_dequantizers_reject_finite_float64_scales_that_overflow_float32(self):
+        cases = (
+            ("binary", Quantizers.dequantize_binary, 8, 8),
+            ("ternary", Quantizers.dequantize_ternary, 5, 5),
+            ("int4", Quantizers.dequantize_int4, 8, 2),
+            ("nf4", Quantizers.dequantize_nf4, 8, 2),
+        )
+        oversized_scale = torch.tensor([[torch.finfo(torch.float64).max]], dtype=torch.float64)
+        self.assertTrue(bool(torch.isfinite(oversized_scale).all().item()))
+        for name, operation, block_size, packing_factor in cases:
+            with self.subTest(quantizer=name):
+                packed = torch.zeros((1, block_size // packing_factor), dtype=torch.uint8)
+                with self.assertRaisesRegex(ValueError, "representable as finite float32"):
+                    operation(packed, oversized_scale, block_size=block_size, original_size=1)

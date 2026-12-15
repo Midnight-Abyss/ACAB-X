@@ -75,7 +75,9 @@ pub extern "C" fn quantize_binary(
         let scale = if block.is_empty() {
             0.0
         } else {
-            sum_abs / block.len() as f32
+            // Match the Python reference: the final partial block is zero-padded
+            // before its mean absolute scale is calculated.
+            sum_abs / block_size as f32
         };
         output_scales[b] = scale;
 

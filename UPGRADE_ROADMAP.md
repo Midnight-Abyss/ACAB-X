@@ -177,3 +177,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - The matrix compares packed bytes exactly, scales within a tight numeric tolerance, and reconstructed outputs within the same tolerance. It includes signed zero and small-magnitude values.
 - NF4 remains Python-only in the current native differential suite because no Rust NF4 entrypoint is exposed. This test matrix is not randomized fuzzing, accelerator qualification or proof of training-level numerical stability.
 - README claims have been narrowed to the quantization/runtime behavior currently represented by code and CI; historical model-scale, constant-activation-memory and distributed-training projections are not validated capabilities.
+
+
+## Implementation update — 2026-12-15 (NF4 decoder dtype parity)
+
+- NF4 dequantization now converts caller-supplied scales to contiguous float32 before reconstruction, matching binary, ternary and INT4 decoder output contracts.
+- Previously, float16/float64 scale tensors could promote the reconstructed NF4 output to a different dtype despite the decoder allocating float32 working storage.
+- Added regressions for float16 and float64 scale metadata. This is dtype-contract consistency, not a change to NF4 quantization bins or native-kernel support.

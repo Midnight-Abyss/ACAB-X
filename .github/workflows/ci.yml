@@ -42,6 +42,9 @@ jobs:
     - name: Build Rust kernels
       run: cargo build --manifest-path kernels/Cargo.toml --release
 
+    - name: Run Rust kernel unit tests
+      run: cargo test --manifest-path kernels/Cargo.toml --release
+
     - name: Run Unit Tests
       run: |
         python -m unittest discover tests/

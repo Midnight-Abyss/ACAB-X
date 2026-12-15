@@ -837,7 +837,6 @@ mod ffi_all_kernel_boundary_tests {
     }
 }
 
-
 #[cfg(test)]
 mod checked_layout_boundary_tests {
     use super::*;

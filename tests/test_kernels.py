@@ -233,9 +233,7 @@ class TestQuantizers(unittest.TestCase):
                     if length >= 4:
                         original[:4] = torch.tensor([0.0, -0.0, 1.0e-6, -1.0e-6])
                     for name, quantize, dequantize, block_size in cases:
-                        with self.subTest(
-                            seed=seed, length=length, format=name
-                        ):
+                        with self.subTest(seed=seed, length=length, format=name):
                             Quantizers._rust_loaded = True
                             Quantizers._rust_lib = rust_library
                             native_packed, native_scales = quantize(

@@ -173,7 +173,9 @@ class TestQuantizers(unittest.TestCase):
             Quantizers.quantize_nf4,
         ):
             with self.subTest(operation=quantize.__name__):
-                with self.assertRaisesRegex(ValueError, "representable as finite float32"):
+                with self.assertRaisesRegex(
+                    ValueError, "representable as finite float32"
+                ):
                     quantize(tensor, 8)
 
     def test_binary_scale_remains_finite_for_large_float32_values(self):

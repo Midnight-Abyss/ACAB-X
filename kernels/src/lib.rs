@@ -676,13 +676,7 @@ mod ffi_pointer_boundary_tests {
         let input = [0.0f32; 8];
 
         assert_eq!(
-            quantize_binary(
-                misaligned,
-                packed.as_mut_ptr(),
-                scales.as_mut_ptr(),
-                8,
-                8,
-            ),
+            quantize_binary(misaligned, packed.as_mut_ptr(), scales.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(

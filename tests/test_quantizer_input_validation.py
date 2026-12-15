@@ -191,7 +191,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "five base-3 digits"):
             Quantizers.dequantize_ternary(packed, scales, block_size=5, original_size=5)
 
-
     def test_quantizers_reject_padded_working_set_over_limit(self):
         original_limit = quantizer_module._MAX_TENSOR_ELEMENTS
         quantizer_module._MAX_TENSOR_ELEMENTS = 64

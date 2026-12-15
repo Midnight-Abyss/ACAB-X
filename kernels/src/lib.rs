@@ -712,7 +712,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 scales.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -721,7 +722,8 @@ mod ffi_all_kernel_boundary_tests {
                 std::ptr::null_mut(),
                 scales.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -730,7 +732,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 std::ptr::null_mut(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -739,7 +742,8 @@ mod ffi_all_kernel_boundary_tests {
                 scales.as_ptr(),
                 output.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -748,7 +752,8 @@ mod ffi_all_kernel_boundary_tests {
                 std::ptr::null(),
                 output.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -757,7 +762,8 @@ mod ffi_all_kernel_boundary_tests {
                 scales.as_ptr(),
                 std::ptr::null_mut(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
 
@@ -767,7 +773,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 scales.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -776,7 +783,8 @@ mod ffi_all_kernel_boundary_tests {
                 std::ptr::null_mut(),
                 scales.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -785,7 +793,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 std::ptr::null_mut(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -794,7 +803,8 @@ mod ffi_all_kernel_boundary_tests {
                 scales.as_ptr(),
                 output.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -803,7 +813,8 @@ mod ffi_all_kernel_boundary_tests {
                 std::ptr::null(),
                 output.as_mut_ptr(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -812,7 +823,8 @@ mod ffi_all_kernel_boundary_tests {
                 scales.as_ptr(),
                 std::ptr::null_mut(),
                 8,
-                8,            ),
+                8,
+            ),
             -1
         );
 
@@ -822,7 +834,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 scales.as_mut_ptr(),
                 0,
-                8,            ),
+                8,
+            ),
             -1
         );
         assert_eq!(
@@ -831,7 +844,8 @@ mod ffi_all_kernel_boundary_tests {
                 packed.as_mut_ptr(),
                 scales.as_mut_ptr(),
                 8,
-                3,            ),
+                3,
+            ),
             -1
         );
     }

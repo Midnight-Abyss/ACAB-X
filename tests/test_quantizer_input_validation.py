@@ -107,3 +107,35 @@ class TestQuantizerInputValidation(unittest.TestCase):
             with self.subTest(quantizer=name):
                 with self.assertRaisesRegex(ValueError, "must not exceed"):
                     operation(packed, scales, block_size=1 << 30, original_size=1)
+
+
+    def test_all_dequantizers_reject_malformed_packed_metadata(self):
+        cases = (
+            (Quantizers.quantize_binary, Quantizers.dequantize_binary),
+            (Quantizers.quantize_ternary, Quantizers.dequantize_ternary),
+            (Quantizers.quantize_int4, Quantizers.dequantize_int4),
+            (Quantizers.quantize_nf4, Quantizers.dequantize_nf4),
+        )
+        source = torch.tensor([1.0, -1.0, 0.5, -0.5, 0.25, -0.25, 0.75, -0.75])
+        for encoder, decoder in cases:
+            with self.subTest(decoder=decoder.__name__, invalid="packed rank"):
+                packed, scales = encoder(source, block_size=8)
+                with self.assertRaisesRegex(ValueError, "two-dimensional"):
+                    decoder(packed.flatten(), scales, block_size=8, original_size=8)
+            with self.subTest(decoder=decoder.__name__, invalid="packed dtype"):
+                with self.assertRaisesRegex(ValueError, "torch.uint8"):
+                    decoder(packed.to(torch.int16), scales, block_size=8, original_size=8)
+            with self.subTest(decoder=decoder.__name__, invalid="scale shape"):
+                with self.assertRaisesRegex(ValueError, "scales shape"):
+                    decoder(packed, scales.flatten(), block_size=8, original_size=8)
+            with self.subTest(decoder=decoder.__name__, invalid="negative scale"):
+                with self.assertRaisesRegex(ValueError, "finite, non-negative"):
+                    decoder(packed, -torch.ones_like(scales), block_size=8, original_size=8)
+            with self.subTest(decoder=decoder.__name__, invalid="nonfinite scale"):
+                invalid_scales = scales.clone()
+                invalid_scales[0, 0] = float("nan")
+                with self.assertRaisesRegex(ValueError, "finite, non-negative"):
+                    decoder(packed, invalid_scales, block_size=8, original_size=8)
+            with self.subTest(decoder=decoder.__name__, invalid="original size"):
+                with self.assertRaisesRegex(ValueError, "between 1 and packed capacity"):
+                    decoder(packed, scales, block_size=8, original_size=9)

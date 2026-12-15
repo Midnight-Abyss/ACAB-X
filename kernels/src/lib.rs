@@ -166,8 +166,14 @@ pub extern "C" fn quantize_ternary(
     let Some((num_blocks, _)) = checked_layout(size, block_size, 1) else {
         return -1;
     };
-    if input_ptr.is_null() || output_data_ptr.is_null() || output_scales_ptr.is_null()
-        || !is_aligned(input_ptr) || !is_aligned(output_scales_ptr) { return -1; }
+    if input_ptr.is_null()
+        || output_data_ptr.is_null()
+        || output_scales_ptr.is_null()
+        || !is_aligned(input_ptr)
+        || !is_aligned(output_scales_ptr)
+    {
+        return -1;
+    }
     let input = unsafe { std::slice::from_raw_parts(input_ptr, size) };
     if input.iter().any(|value| !value.is_finite()) {
         return -1;
@@ -235,15 +241,26 @@ pub extern "C" fn dequantize_ternary(
     let Some((num_blocks, _)) = checked_layout(size, block_size, 1) else {
         return -1;
     };
-    if data_ptr.is_null() || scales_ptr.is_null() || output_ptr.is_null()
-        || !is_aligned(scales_ptr) || !is_aligned(output_ptr) { return -1; }
+    if data_ptr.is_null()
+        || scales_ptr.is_null()
+        || output_ptr.is_null()
+        || !is_aligned(scales_ptr)
+        || !is_aligned(output_ptr)
+    {
+        return -1;
+    }
     let bytes_per_block = 1 + (block_size - 1) / 5;
     let Some(data_len) = num_blocks.checked_mul(bytes_per_block) else {
         return -1;
     };
     let data = unsafe { std::slice::from_raw_parts(data_ptr, data_len) };
     let scales = unsafe { std::slice::from_raw_parts(scales_ptr, num_blocks) };
-    if scales.iter().any(|scale| !scale.is_finite() || *scale < 0.0) { return -1; }
+    if scales
+        .iter()
+        .any(|scale| !scale.is_finite() || *scale < 0.0)
+    {
+        return -1;
+    }
     if data.iter().any(|byte| *byte > 242) {
         return -1;
     }
@@ -286,8 +303,14 @@ pub extern "C" fn quantize_int4(
     let Some((num_blocks, _)) = checked_layout(size, block_size, 2) else {
         return -1;
     };
-    if input_ptr.is_null() || output_data_ptr.is_null() || output_scales_ptr.is_null()
-        || !is_aligned(input_ptr) || !is_aligned(output_scales_ptr) { return -1; }
+    if input_ptr.is_null()
+        || output_data_ptr.is_null()
+        || output_scales_ptr.is_null()
+        || !is_aligned(input_ptr)
+        || !is_aligned(output_scales_ptr)
+    {
+        return -1;
+    }
     let input = unsafe { std::slice::from_raw_parts(input_ptr, size) };
     if input.iter().any(|value| !value.is_finite()) {
         return -1;
@@ -351,15 +374,26 @@ pub extern "C" fn dequantize_int4(
     let Some((num_blocks, _)) = checked_layout(size, block_size, 2) else {
         return -1;
     };
-    if data_ptr.is_null() || scales_ptr.is_null() || output_ptr.is_null()
-        || !is_aligned(scales_ptr) || !is_aligned(output_ptr) { return -1; }
+    if data_ptr.is_null()
+        || scales_ptr.is_null()
+        || output_ptr.is_null()
+        || !is_aligned(scales_ptr)
+        || !is_aligned(output_ptr)
+    {
+        return -1;
+    }
     let bytes_per_block = block_size / 2;
     let Some(data_len) = num_blocks.checked_mul(bytes_per_block) else {
         return -1;
     };
     let data = unsafe { std::slice::from_raw_parts(data_ptr, data_len) };
     let scales = unsafe { std::slice::from_raw_parts(scales_ptr, num_blocks) };
-    if scales.iter().any(|scale| !scale.is_finite() || *scale < 0.0) { return -1; }
+    if scales
+        .iter()
+        .any(|scale| !scale.is_finite() || *scale < 0.0)
+    {
+        return -1;
+    }
     let output = unsafe { std::slice::from_raw_parts_mut(output_ptr, size) };
 
     for b in 0..num_blocks {
@@ -389,7 +423,6 @@ pub extern "C" fn dequantize_int4(
     }
     0
 }
-
 
 #[cfg(test)]
 mod ffi_boundary_tests {
@@ -505,15 +538,33 @@ mod ffi_numeric_boundary_tests {
         let invalid_scales = [f32::INFINITY];
         let mut output = [0.0f32; 8];
         assert_eq!(
-            dequantize_binary(data.as_ptr(), invalid_scales.as_ptr(), output.as_mut_ptr(), 1, 8),
+            dequantize_binary(
+                data.as_ptr(),
+                invalid_scales.as_ptr(),
+                output.as_mut_ptr(),
+                1,
+                8
+            ),
             -1
         );
         assert_eq!(
-            dequantize_ternary(data.as_ptr(), invalid_scales.as_ptr(), output.as_mut_ptr(), 1, 5),
+            dequantize_ternary(
+                data.as_ptr(),
+                invalid_scales.as_ptr(),
+                output.as_mut_ptr(),
+                1,
+                5
+            ),
             -1
         );
         assert_eq!(
-            dequantize_int4(data.as_ptr(), invalid_scales.as_ptr(), output.as_mut_ptr(), 1, 2),
+            dequantize_int4(
+                data.as_ptr(),
+                invalid_scales.as_ptr(),
+                output.as_mut_ptr(),
+                1,
+                2
+            ),
             -1
         );
     }

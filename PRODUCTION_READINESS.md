@@ -6,7 +6,7 @@
 ## What is established
 - Numeric conversion overflow guards have regression coverage.
 - The Hyperspace bridge now accepts remote HTTPS origins and loopback-only HTTP development origins, rejects embedded credentials/query/fragment/path components, disables redirects, bounds request payloads and streams bounded responses.
-- Current branch head: `8cea837de5f36f54f0d97b27cbe6a9230632b116`.
+- Assessed source revision: `8cea837de5f36f54f0d97b27cbe6a9230632b116`.
 
 ## Remaining Tier 4 gates
 1. Add authenticated peer identity (mTLS or signed requests), replay protection, per-peer authorization and key rotation. HTTPS alone does not authenticate a trusted training peer.

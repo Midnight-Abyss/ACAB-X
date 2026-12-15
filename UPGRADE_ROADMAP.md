@@ -121,3 +121,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Rejects pathological block-size requests before padding allocations or packed-buffer decoding, including boolean and non-positive values already covered by the shared contract.
 - Added CPU regressions across binary, ternary, INT4 and NF4 entrypoints proving an excessive block size is rejected before allocation.
 - This bounds per-block padding/decoding dimensions; it does not impose a total tensor-memory budget or guarantee that arbitrarily large input tensors are safe.
+
+
+## Validation update — 2026-12-15 (dequantizer metadata adversarial tests)
+
+- Expanded the quantizer input-validation suite across binary, ternary, INT4, and NF4 dequantizers.
+- Regression cases now cover malformed packed rank/dtype, mismatched scale shape, negative and non-finite scales, and original-size values exceeding packed capacity.
+- These tests exercise validation before decoding. They do not impose a total tensor-memory ceiling; aggregate allocation limits remain a separate design decision because legitimate model tensors can be substantially larger than a single block.

@@ -226,3 +226,33 @@ class TestQuantizerInputValidation(unittest.TestCase):
                     ValueError, "representable as finite float32"
                 ):
                     operation(source, block_size=8)
+
+
+
+    def test_nf4_dequantizer_normalizes_float64_scales_to_float32_output(self):
+        source = torch.tensor(
+            [1.0, -1.0, 0.5, -0.5, 0.25, -0.25, 0.75, -0.75],
+            dtype=torch.float32,
+        )
+        packed, scales = Quantizers.quantize_nf4(source, block_size=8)
+        restored = Quantizers.dequantize_nf4(
+            packed,
+            scales.to(torch.float64),
+            block_size=8,
+            original_size=source.numel(),
+        )
+        self.assertEqual(restored.dtype, torch.float32)
+
+    def test_nf4_dequantizer_preserves_float32_output_for_float16_scales(self):
+        source = torch.tensor(
+            [1.0, -1.0, 0.5, -0.5, 0.25, -0.25, 0.75, -0.75],
+            dtype=torch.float32,
+        )
+        packed, scales = Quantizers.quantize_nf4(source, block_size=8)
+        restored = Quantizers.dequantize_nf4(
+            packed,
+            scales.to(torch.float16),
+            block_size=8,
+            original_size=source.numel(),
+        )
+        self.assertEqual(restored.dtype, torch.float32)

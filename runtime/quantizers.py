@@ -10,7 +10,9 @@ from typing import Tuple
 
 
 _MAX_BLOCK_SIZE = 1_048_576
-_MAX_TENSOR_ELEMENTS = 16_777_216  # Bound decoded float32 working sets to 64 MiB per tensor.
+_MAX_TENSOR_ELEMENTS = (
+    16_777_216  # Bound decoded float32 working sets to 64 MiB per tensor.
+)
 
 # Dynamically import torch to satisfy static analyzers in environments without torch installed
 torch = importlib.import_module("torch")

@@ -150,3 +150,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Python quantizers now enforce the same padded-working-set ceiling before allocation, keeping CPU and Rust backend contracts aligned.
 - Added Rust FFI boundary tests using extreme dimensions and Python regressions for padding that would exceed the configured working-set ceiling.
 - FFI callers must still supply valid, correctly sized allocations for each pointer; raw C ABI pointers do not carry allocation lengths, so this validation cannot prove caller buffer capacity or provenance.
+
+
+## FFI validation follow-up — numeric and packed-value contracts
+
+- Rust quantizers now reject non-finite source values before writing outputs; dequantizers reject non-finite or negative scales. The ternary decoder rejects packed bytes above 242, matching the five-base-3-digit canonical range already enforced by the Python wrapper.
+- Added Rust unit tests for NaN/Inf input, invalid scales and noncanonical ternary bytes.
+- These checks validate numeric representation at the ABI boundary; they still cannot verify the actual allocation lengths behind raw pointers supplied by an external caller.

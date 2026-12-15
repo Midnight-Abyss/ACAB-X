@@ -58,8 +58,14 @@ def test_rejects_unsafe_pod_origins(url):
 
 
 def test_accepts_https_remote_and_loopback_http():
-    assert HyperspaceBridge(pod_url="https://pod.example/").pod_url == "https://pod.example"
-    assert HyperspaceBridge(pod_url="http://127.0.0.1:8000/").pod_url == "http://127.0.0.1:8000"
+    assert (
+        HyperspaceBridge(pod_url="https://pod.example/").pod_url
+        == "https://pod.example"
+    )
+    assert (
+        HyperspaceBridge(pod_url="http://127.0.0.1:8000/").pod_url
+        == "http://127.0.0.1:8000"
+    )
 
 
 def test_health_probe_does_not_follow_redirects():

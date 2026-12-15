@@ -610,7 +610,6 @@ mod int4_rounding_parity_tests {
     }
 }
 
-
 #[cfg(test)]
 mod ffi_pointer_boundary_tests {
     use super::*;
@@ -653,33 +652,15 @@ mod ffi_pointer_boundary_tests {
             -1
         );
         assert_eq!(
-            dequantize_binary(
-                std::ptr::null(),
-                scales.as_ptr(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_binary(std::ptr::null(), scales.as_ptr(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_binary(
-                packed.as_ptr(),
-                std::ptr::null(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_binary(packed.as_ptr(), std::ptr::null(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_binary(
-                packed.as_ptr(),
-                scales.as_ptr(),
-                std::ptr::null_mut(),
-                8,
-                8,
-            ),
+            dequantize_binary(packed.as_ptr(), scales.as_ptr(), std::ptr::null_mut(), 8, 8,),
             -1
         );
     }
@@ -705,33 +686,15 @@ mod ffi_pointer_boundary_tests {
             -1
         );
         assert_eq!(
-            quantize_binary(
-                input.as_ptr(),
-                packed.as_mut_ptr(),
-                misaligned_mut,
-                8,
-                8,
-            ),
+            quantize_binary(input.as_ptr(), packed.as_mut_ptr(), misaligned_mut, 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_binary(
-                packed.as_ptr(),
-                misaligned,
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_binary(packed.as_ptr(), misaligned, output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_binary(
-                packed.as_ptr(),
-                scales.as_ptr(),
-                misaligned_mut,
-                8,
-                8,
-            ),
+            dequantize_binary(packed.as_ptr(), scales.as_ptr(), misaligned_mut, 8, 8,),
             -1
         );
     }

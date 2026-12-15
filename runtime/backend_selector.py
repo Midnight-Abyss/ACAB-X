@@ -24,7 +24,7 @@ class BackendSelector:
 
         capabilities = {
             "cuda": bool(gpu.get("nvidia_cuda")),
-            "mps": bool(gpu.get("apple_silicon")),
+            "mps": bool(gpu.get("mps_available")),
             "rust-cpu": bool(compilers.get("rustc", {}).get("available")),
             "fallback-cpu": True,
         }

@@ -100,3 +100,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added a regression proving non-contiguous CPU tensor views quantize identically to their contiguous copies.
 - Added conditional CUDA/MPS device-preservation tests. They skip explicitly when no accelerator is present; the standard CPU CI run does not claim accelerator validation.
 - Full numerical parity across CUDA/MPS/Rust remains a separate hardware-backed release gate.
+
+
+## Implementation update — 2026-12-15 (accelerator runtime qualification)
+
+- Hardware discovery now distinguishes NVIDIA device presence from a PyTorch CUDA runtime that is actually available. `nvidia-smi` alone no longer marks CUDA execution as ready.
+- Apple Silicon CPU identification is separate from PyTorch MPS availability. Backend selection now requires the explicit `mps_available` runtime capability rather than the presence of Apple Silicon hardware alone.
+- Added backend-selection regressions for NVIDIA hardware without CUDA runtime and Apple Silicon without MPS runtime.
+- This prevents false-positive accelerator selection. It does not establish numerical parity or performance on physical CUDA/MPS devices; hardware-backed qualification remains outstanding.

@@ -220,42 +220,53 @@ class TestQuantizers(unittest.TestCase):
             )
 
         cases = [
-            ("binary", Quantizers.quantize_binary, Quantizers.dequantize_binary, 256),
-            (
-                "ternary",
-                Quantizers.quantize_ternary,
-                Quantizers.dequantize_ternary,
-                250,
-            ),
-            ("int4", Quantizers.quantize_int4, Quantizers.dequantize_int4, 64),
+            ("binary", Quantizers.quantize_binary, Quantizers.dequantize_binary, 8),
+            ("ternary", Quantizers.quantize_ternary, Quantizers.dequantize_ternary, 5),
+            ("int4", Quantizers.quantize_int4, Quantizers.dequantize_int4, 2),
         ]
         rust_library = Quantizers._rust_lib
-        generator = torch.Generator().manual_seed(20261213)
-        original = torch.randn(1000, generator=generator)
-
         try:
-            for name, quantize, dequantize, block_size in cases:
-                with self.subTest(format=name):
-                    # Compare the native implementation with the Python reference.
-                    Quantizers._rust_loaded = True
-                    native_packed, native_scales = quantize(original, block_size)
-                    native_restored = dequantize(
-                        native_packed, native_scales, block_size, original.numel()
-                    )
+            for seed in range(8):
+                generator = torch.Generator().manual_seed(20261213 + seed)
+                for length in (1, 7, 31, 257, 1001):
+                    original = torch.randn(length, generator=generator)
+                    if length >= 4:
+                        original[:4] = torch.tensor([0.0, -0.0, 1.0e-6, -1.0e-6])
+                    for name, quantize, dequantize, block_size in cases:
+                        with self.subTest(
+                            seed=seed, length=length, format=name
+                        ):
+                            Quantizers._rust_loaded = True
+                            Quantizers._rust_lib = rust_library
+                            native_packed, native_scales = quantize(
+                                original, block_size
+                            )
+                            native_restored = dequantize(
+                                native_packed,
+                                native_scales,
+                                block_size,
+                                original.numel(),
+                            )
 
-                    Quantizers._rust_loaded = False
-                    cpu_packed, cpu_scales = quantize(original, block_size)
-                    cpu_restored = dequantize(
-                        cpu_packed, cpu_scales, block_size, original.numel()
-                    )
+                            Quantizers._rust_loaded = False
+                            cpu_packed, cpu_scales = quantize(original, block_size)
+                            cpu_restored = dequantize(
+                                cpu_packed,
+                                cpu_scales,
+                                block_size,
+                                original.numel(),
+                            )
 
-                    self.assertTrue(torch.equal(native_packed, cpu_packed))
-                    torch.testing.assert_close(
-                        native_scales, cpu_scales, rtol=1e-5, atol=1e-6
-                    )
-                    torch.testing.assert_close(
-                        native_restored, cpu_restored, rtol=1e-5, atol=1e-6
-                    )
+                            self.assertTrue(torch.equal(native_packed, cpu_packed))
+                            torch.testing.assert_close(
+                                native_scales, cpu_scales, rtol=1e-5, atol=1e-6
+                            )
+                            torch.testing.assert_close(
+                                native_restored,
+                                cpu_restored,
+                                rtol=1e-5,
+                                atol=1e-6,
+                            )
         finally:
             Quantizers._rust_lib = previous_library
             Quantizers._rust_loaded = previous_loaded

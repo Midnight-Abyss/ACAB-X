@@ -46,6 +46,11 @@ class Quantizers:
             )
         if not bool(torch.isfinite(x).all().item()):
             raise ValueError("input tensor must contain only finite values")
+        # All native kernels consume float32 pointers. A finite float64 value
+        # can overflow during the later .float() conversion and otherwise cross
+        # the FFI boundary as infinity.
+        if not bool(torch.isfinite(x.to(dtype=torch.float32)).all().item()):
+            raise ValueError("input tensor values must be representable as finite float32")
         if (
             not isinstance(block_size, int)
             or isinstance(block_size, bool)
@@ -230,7 +235,9 @@ class Quantizers:
             cls._check_ffi_status("quantize_binary", status)
         else:
             reshaped = x_padded.view(num_blocks, block_size)
-            scales = torch.mean(torch.abs(reshaped), dim=-1, keepdim=True)
+            scales = torch.mean(
+                torch.abs(reshaped).to(torch.float64), dim=-1, keepdim=True
+            ).to(torch.float32)
             bits = (reshaped >= 0).to(torch.uint8)
             packed.zero_()
             for i in range(8):

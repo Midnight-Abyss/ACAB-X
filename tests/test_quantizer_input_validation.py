@@ -205,7 +205,9 @@ class TestQuantizerInputValidation(unittest.TestCase):
             source = torch.zeros(60, dtype=torch.float32)
             for operation in operations:
                 with self.subTest(quantizer=operation.__name__):
-                    with self.assertRaisesRegex(ValueError, "padded tensor element count"):
+                    with self.assertRaisesRegex(
+                        ValueError, "padded tensor element count"
+                    ):
                         operation(source, block_size=40)
         finally:
             quantizer_module._MAX_TENSOR_ELEMENTS = original_limit

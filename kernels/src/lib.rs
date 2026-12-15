@@ -609,3 +609,130 @@ mod int4_rounding_parity_tests {
         assert_eq!(packed, expected);
     }
 }
+
+
+#[cfg(test)]
+mod ffi_pointer_boundary_tests {
+    use super::*;
+
+    #[test]
+    fn binary_kernels_reject_null_pointers_before_slice_construction() {
+        let input = [0.0f32; 8];
+        let mut packed = [0u8; 1];
+        let scales = [1.0f32; 1];
+        let mut output = [0.0f32; 8];
+
+        assert_eq!(
+            quantize_binary(
+                std::ptr::null(),
+                packed.as_mut_ptr(),
+                scales.as_ptr() as *mut f32,
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            quantize_binary(
+                input.as_ptr(),
+                std::ptr::null_mut(),
+                scales.as_ptr() as *mut f32,
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            quantize_binary(
+                input.as_ptr(),
+                packed.as_mut_ptr(),
+                std::ptr::null_mut(),
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            dequantize_binary(
+                std::ptr::null(),
+                scales.as_ptr(),
+                output.as_mut_ptr(),
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            dequantize_binary(
+                packed.as_ptr(),
+                std::ptr::null(),
+                output.as_mut_ptr(),
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            dequantize_binary(
+                packed.as_ptr(),
+                scales.as_ptr(),
+                std::ptr::null_mut(),
+                8,
+                8,
+            ),
+            -1
+        );
+    }
+
+    #[test]
+    fn binary_kernels_reject_misaligned_float_pointers() {
+        let bytes = [0u8; 40];
+        let misaligned = unsafe { bytes.as_ptr().add(1) as *const f32 };
+        let misaligned_mut = unsafe { bytes.as_ptr().add(1) as *mut f32 };
+        let mut packed = [0u8; 1];
+        let scales = [1.0f32; 1];
+        let mut output = [0.0f32; 8];
+        let input = [0.0f32; 8];
+
+        assert_eq!(
+            quantize_binary(
+                misaligned,
+                packed.as_mut_ptr(),
+                scales.as_ptr() as *mut f32,
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            quantize_binary(
+                input.as_ptr(),
+                packed.as_mut_ptr(),
+                misaligned_mut,
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            dequantize_binary(
+                packed.as_ptr(),
+                misaligned,
+                output.as_mut_ptr(),
+                8,
+                8,
+            ),
+            -1
+        );
+        assert_eq!(
+            dequantize_binary(
+                packed.as_ptr(),
+                scales.as_ptr(),
+                misaligned_mut,
+                8,
+                8,
+            ),
+            -1
+        );
+    }
+}

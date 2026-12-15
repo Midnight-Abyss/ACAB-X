@@ -10,6 +10,7 @@ def summary(*, cuda=False, mps=False, rust=False):
             "nvidia_cuda": cuda,
             "nvidia_devices": ["Test GPU"] if cuda else [],
             "apple_silicon": mps,
+            "mps_available": mps,
         },
         "compilers": {
             "nvcc": {"available": cuda},
@@ -59,6 +60,24 @@ class BackendSelectorTests(unittest.TestCase):
         self.assertEqual(backend, "rust-cpu")
         self.assertEqual(details["selected_by"], "automatic")
         self.assertTrue(details["capabilities"]["rust-cpu"])
+
+    def test_apple_silicon_hardware_without_mps_runtime_does_not_select_mps(self):
+        host = summary()
+        host["gpu"]["apple_silicon"] = True
+        host["gpu"]["mps_available"] = False
+        with patch.dict("os.environ", {}, clear=True):
+            backend, details = self.selector(host).select_backend()
+        self.assertEqual(backend, "fallback-cpu")
+        self.assertFalse(details["capabilities"]["mps"])
+
+    def test_nvidia_hardware_presence_without_cuda_runtime_does_not_select_cuda(self):
+        host = summary()
+        host["gpu"]["nvidia_hardware_detected"] = True
+        host["gpu"]["nvidia_cuda"] = False
+        with patch.dict("os.environ", {}, clear=True):
+            backend, details = self.selector(host).select_backend()
+        self.assertEqual(backend, "fallback-cpu")
+        self.assertFalse(details["capabilities"]["cuda"])
 
     def test_automatic_fallback_reports_missing_capabilities(self):
         with patch.dict("os.environ", {}, clear=True):

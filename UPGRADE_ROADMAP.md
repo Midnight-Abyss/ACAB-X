@@ -114,3 +114,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 
 - Expanded CPU regression coverage across binary, ternary, INT4 and NF4 entrypoints for empty tensors, NaN, positive/negative infinity, boolean block sizes and non-positive block sizes.
 - This verifies that every public quantizer enforces the shared input contract before computation. It does not replace native Rust parity or physical CUDA/MPS qualification, which remain hardware/runtime-dependent release gates.
+
+## Implementation update — 2026-12-15 (bounded quantizer block sizes)
+
+- Added a shared maximum block size of 1,048,576 elements to quantization and dequantization input validation.
+- Rejects pathological block-size requests before padding allocations or packed-buffer decoding, including boolean and non-positive values already covered by the shared contract.
+- Added CPU regressions across binary, ternary, INT4 and NF4 entrypoints proving an excessive block size is rejected before allocation.
+- This bounds per-block padding/decoding dimensions; it does not impose a total tensor-memory budget or guarantee that arbitrarily large input tensors are safe.

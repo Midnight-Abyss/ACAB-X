@@ -163,7 +163,6 @@ class TestQuantizers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite, non-negative"):
             Quantizers.dequantize_int4(packed, torch.tensor([[float("nan")]]), 64, 64)
 
-
     def test_quantizers_reject_finite_float64_values_that_overflow_float32(self):
         tensor = torch.tensor([1.0e300, -1.0e300], dtype=torch.float64)
         for quantize in (

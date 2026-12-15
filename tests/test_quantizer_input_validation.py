@@ -44,7 +44,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
                 self.assertEqual(packed.device.type, device)
                 self.assertEqual(scales.device.type, device)
 
-
     def test_all_quantizers_reject_nonfinite_and_empty_inputs(self):
         operations = (
             ("binary", Quantizers.quantize_binary),

@@ -128,3 +128,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Expanded the quantizer input-validation suite across binary, ternary, INT4, and NF4 dequantizers.
 - Regression cases now cover malformed packed rank/dtype, mismatched scale shape, negative and non-finite scales, and original-size values exceeding packed capacity.
 - These tests exercise validation before decoding. They do not impose a total tensor-memory ceiling; aggregate allocation limits remain a separate design decision because legitimate model tensors can be substantially larger than a single block.
+
+
+## Implementation update — 2026-12-15 (aggregate quantizer working-set bounds)
+
+- Added a total tensor-element ceiling in addition to the per-block ceiling. Quantization rejects oversized source tensors before scanning/copying; dequantization rejects packed metadata whose decoded capacity would exceed the configured bound before allocating output tensors.
+- Added regression coverage across binary, ternary, INT4, and NF4 paths.
+- The current ceiling is 16,777,216 elements (64 MiB for one float32 tensor). Peak process memory can be higher because algorithms create intermediate tensors; this is a per-tensor logical bound, not a process-wide memory quota.

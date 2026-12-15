@@ -68,16 +68,18 @@ pub extern "C" fn quantize_binary(
         let block = &input[start..end];
 
         // 1. Calculate scale: mean of absolute values
-        let mut sum_abs = 0.0f32;
+        // Accumulate in f64 so a valid finite float32 block cannot overflow
+        // its scale sum before division by the block size.
+        let mut sum_abs = 0.0f64;
         for &val in block {
-            sum_abs += val.abs();
+            sum_abs += f64::from(val.abs());
         }
         let scale = if block.is_empty() {
             0.0
         } else {
             // Match the Python reference: the final partial block is zero-padded
             // before its mean absolute scale is calculated.
-            sum_abs / block_size as f32
+            (sum_abs / block_size as f64) as f32
         };
         output_scales[b] = scale;
 

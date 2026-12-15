@@ -211,7 +211,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
         finally:
             quantizer_module._MAX_TENSOR_ELEMENTS = original_limit
 
-
     def test_all_quantizers_reject_finite_float64_values_that_overflow_float32(self):
         operations = (
             ("binary", Quantizers.quantize_binary),
@@ -223,5 +222,7 @@ class TestQuantizerInputValidation(unittest.TestCase):
         self.assertTrue(bool(torch.isfinite(source).all().item()))
         for name, operation in operations:
             with self.subTest(quantizer=name):
-                with self.assertRaisesRegex(ValueError, "representable as finite float32"):
+                with self.assertRaisesRegex(
+                    ValueError, "representable as finite float32"
+                ):
                     operation(source, block_size=8)

@@ -43,3 +43,41 @@ class TestQuantizerInputValidation(unittest.TestCase):
                 packed, scales = Quantizers.quantize_int4(source, block_size=4)
                 self.assertEqual(packed.device.type, device)
                 self.assertEqual(scales.device.type, device)
+
+
+    def test_all_quantizers_reject_nonfinite_and_empty_inputs(self):
+        operations = (
+            ("binary", Quantizers.quantize_binary),
+            ("ternary", Quantizers.quantize_ternary),
+            ("int4", Quantizers.quantize_int4),
+            ("nf4", Quantizers.quantize_nf4),
+        )
+        invalid_values = (
+            torch.tensor([float("nan")] + [0.0] * 7),
+            torch.tensor([float("inf")] + [0.0] * 7),
+            torch.tensor([float("-inf")] + [0.0] * 7),
+        )
+        for name, operation in operations:
+            with self.subTest(quantizer=name, input="empty"):
+                with self.assertRaisesRegex(ValueError, "empty tensor"):
+                    operation(torch.tensor([], dtype=torch.float32), block_size=8)
+            for index, invalid in enumerate(invalid_values):
+                with self.subTest(quantizer=name, input=index):
+                    with self.assertRaisesRegex(ValueError, "finite values"):
+                        operation(invalid, block_size=8)
+
+    def test_all_quantizers_reject_boolean_and_invalid_block_sizes(self):
+        operations = (
+            ("binary", Quantizers.quantize_binary),
+            ("ternary", Quantizers.quantize_ternary),
+            ("int4", Quantizers.quantize_int4),
+            ("nf4", Quantizers.quantize_nf4),
+        )
+        source = torch.arange(8, dtype=torch.float32)
+        for name, operation in operations:
+            with self.subTest(quantizer=name, block_size=True):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    operation(source, block_size=True)
+            with self.subTest(quantizer=name, block_size=0):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    operation(source, block_size=0)

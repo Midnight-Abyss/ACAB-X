@@ -81,7 +81,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "positive integer"):
                     operation(source, block_size=0)
 
-
     def test_all_quantizers_reject_excessive_block_sizes_before_allocation(self):
         operations = (
             ("binary", Quantizers.quantize_binary),

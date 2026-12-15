@@ -227,9 +227,7 @@ class TestQuantizerInputValidation(unittest.TestCase):
                 ):
                     operation(source, block_size=8)
 
-
-
-    def test_nf4_dequantizer_normalizes_float64_scales_to_float32_output(self):
+        def test_nf4_dequantizer_normalizes_float64_scales_to_float32_output(self):
         source = torch.tensor(
             [1.0, -1.0, 0.5, -0.5, 0.25, -0.25, 0.75, -0.75],
             dtype=torch.float32,

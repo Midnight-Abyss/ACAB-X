@@ -255,7 +255,6 @@ class TestQuantizerInputValidation(unittest.TestCase):
         )
         self.assertEqual(restored.dtype, torch.float32)
 
-
     def test_all_dequantizers_reject_finite_float64_scales_that_overflow_float32(self):
         cases = (
             ("binary", Quantizers.dequantize_binary, 8, 8),

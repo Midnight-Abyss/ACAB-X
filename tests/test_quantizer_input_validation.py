@@ -178,7 +178,9 @@ class TestQuantizerInputValidation(unittest.TestCase):
             scales = torch.ones((1, 1), dtype=torch.float32)
             for operation in operations:
                 with self.subTest(dequantizer=operation.__name__):
-                    with self.assertRaisesRegex(ValueError, "decoded tensor element count"):
+                    with self.assertRaisesRegex(
+                        ValueError, "decoded tensor element count"
+                    ):
                         operation(packed, scales, block_size=8, original_size=8)
         finally:
             quantizer_module._MAX_TENSOR_ELEMENTS = original_limit
@@ -187,6 +189,4 @@ class TestQuantizerInputValidation(unittest.TestCase):
         packed = torch.tensor([[243]], dtype=torch.uint8)
         scales = torch.ones((1, 1), dtype=torch.float32)
         with self.assertRaisesRegex(ValueError, "five base-3 digits"):
-            Quantizers.dequantize_ternary(
-                packed, scales, block_size=5, original_size=5
-            )
+            Quantizers.dequantize_ternary(packed, scales, block_size=5, original_size=5)

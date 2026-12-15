@@ -163,6 +163,25 @@ class TestQuantizers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite, non-negative"):
             Quantizers.dequantize_int4(packed, torch.tensor([[float("nan")]]), 64, 64)
 
+
+    def test_quantizers_reject_finite_float64_values_that_overflow_float32(self):
+        tensor = torch.tensor([1.0e300, -1.0e300], dtype=torch.float64)
+        for quantize in (
+            Quantizers.quantize_binary,
+            Quantizers.quantize_ternary,
+            Quantizers.quantize_int4,
+            Quantizers.quantize_nf4,
+        ):
+            with self.subTest(operation=quantize.__name__):
+                with self.assertRaisesRegex(ValueError, "representable as finite float32"):
+                    quantize(tensor, 8)
+
+    def test_binary_scale_remains_finite_for_large_float32_values(self):
+        tensor = torch.tensor([3.0e38, -3.0e38], dtype=torch.float32)
+        packed, scales = Quantizers.quantize_binary(tensor, block_size=8)
+        self.assertTrue(torch.isfinite(scales).all())
+        self.assertAlmostEqual(float(scales[0, 0]), 7.5e37, delta=1.0e32)
+
     def test_quantizers_reject_non_finite_input_before_backend_calls(self):
         for value in (float("nan"), float("inf"), float("-inf")):
             with self.subTest(value=value):

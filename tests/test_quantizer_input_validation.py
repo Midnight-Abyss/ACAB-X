@@ -127,7 +127,7 @@ class TestQuantizerInputValidation(unittest.TestCase):
                     decoder(packed.to(torch.int16), scales, block_size=8, original_size=8)
             with self.subTest(decoder=decoder.__name__, invalid="scale shape"):
                 with self.assertRaisesRegex(ValueError, "scales shape"):
-                    decoder(packed, scales.flatten(), block_size=8, original_size=8)
+                    decoder(packed, scales.repeat(2, 1), block_size=8, original_size=8)
             with self.subTest(decoder=decoder.__name__, invalid="negative scale"):
                 with self.assertRaisesRegex(ValueError, "finite, non-negative"):
                     decoder(packed, -torch.ones_like(scales), block_size=8, original_size=8)

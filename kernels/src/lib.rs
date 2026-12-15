@@ -694,7 +694,6 @@ mod ffi_pointer_boundary_tests {
     }
 }
 
-
 #[cfg(test)]
 mod ffi_all_kernel_boundary_tests {
     use super::*;
@@ -737,33 +736,15 @@ mod ffi_all_kernel_boundary_tests {
             -1
         );
         assert_eq!(
-            dequantize_ternary(
-                std::ptr::null(),
-                scales.as_ptr(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_ternary(std::ptr::null(), scales.as_ptr(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_ternary(
-                packed.as_ptr(),
-                std::ptr::null(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_ternary(packed.as_ptr(), std::ptr::null(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_ternary(
-                packed.as_ptr(),
-                scales.as_ptr(),
-                std::ptr::null_mut(),
-                8,
-                8,
-            ),
+            dequantize_ternary(packed.as_ptr(), scales.as_ptr(), std::ptr::null_mut(), 8, 8,),
             -1
         );
 
@@ -798,33 +779,15 @@ mod ffi_all_kernel_boundary_tests {
             -1
         );
         assert_eq!(
-            dequantize_int4(
-                std::ptr::null(),
-                scales.as_ptr(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_int4(std::ptr::null(), scales.as_ptr(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_int4(
-                packed.as_ptr(),
-                std::ptr::null(),
-                output.as_mut_ptr(),
-                8,
-                8,
-            ),
+            dequantize_int4(packed.as_ptr(), std::ptr::null(), output.as_mut_ptr(), 8, 8,),
             -1
         );
         assert_eq!(
-            dequantize_int4(
-                packed.as_ptr(),
-                scales.as_ptr(),
-                std::ptr::null_mut(),
-                8,
-                8,
-            ),
+            dequantize_int4(packed.as_ptr(), scales.as_ptr(), std::ptr::null_mut(), 8, 8,),
             -1
         );
 

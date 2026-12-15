@@ -583,7 +583,6 @@ mod ffi_numeric_boundary_tests {
     }
 }
 
-
 #[cfg(test)]
 mod int4_rounding_parity_tests {
     use super::*;

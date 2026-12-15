@@ -2,6 +2,7 @@ import unittest
 import torch
 
 from runtime.quantizers import Quantizers
+import runtime.quantizers as quantizer_module
 
 
 class TestQuantizerInputValidation(unittest.TestCase):
@@ -144,3 +145,40 @@ class TestQuantizerInputValidation(unittest.TestCase):
                     ValueError, "between 1 and packed capacity"
                 ):
                     decoder(packed, scales, block_size=8, original_size=9)
+
+    def test_quantizers_reject_total_tensor_elements_before_processing(self):
+        original_limit = quantizer_module._MAX_TENSOR_ELEMENTS
+        quantizer_module._MAX_TENSOR_ELEMENTS = 7
+        try:
+            operations = (
+                Quantizers.quantize_binary,
+                Quantizers.quantize_ternary,
+                Quantizers.quantize_int4,
+                Quantizers.quantize_nf4,
+            )
+            source = torch.zeros(8, dtype=torch.float32)
+            for operation in operations:
+                with self.subTest(quantizer=operation.__name__):
+                    with self.assertRaisesRegex(ValueError, "tensor element count"):
+                        operation(source, block_size=8)
+        finally:
+            quantizer_module._MAX_TENSOR_ELEMENTS = original_limit
+
+    def test_dequantizers_reject_total_decoded_elements_before_allocation(self):
+        original_limit = quantizer_module._MAX_TENSOR_ELEMENTS
+        quantizer_module._MAX_TENSOR_ELEMENTS = 7
+        try:
+            operations = (
+                Quantizers.dequantize_binary,
+                Quantizers.dequantize_ternary,
+                Quantizers.dequantize_int4,
+                Quantizers.dequantize_nf4,
+            )
+            packed = torch.zeros((1, 1), dtype=torch.uint8)
+            scales = torch.ones((1, 1), dtype=torch.float32)
+            for operation in operations:
+                with self.subTest(dequantizer=operation.__name__):
+                    with self.assertRaisesRegex(ValueError, "decoded tensor element count"):
+                        operation(packed, scales, block_size=8, original_size=8)
+        finally:
+            quantizer_module._MAX_TENSOR_ELEMENTS = original_limit

@@ -86,7 +86,7 @@ class HyperspaceBridgeSecurityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "layer_id"):
                 bridge.sync_layer_deltas(True, b"delta", [1.0])
             with self.assertRaisesRegex(ValueError, "finite"):
-                bridge.sync_layer_deltas(1, b"delta", [float("nan")])
+                bridge.sync_layer_deltas(1, b"data", [float("nan")])
             with self.assertRaisesRegex(ValueError, "16 MiB"):
                 bridge.sync_layer_deltas(1, b"12345", [1.0])
             self.assertEqual(requests.calls, [])

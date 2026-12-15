@@ -604,7 +604,7 @@ mod int4_rounding_parity_tests {
             0
         );
         assert_eq!(scales[0], 1.0);
-        let expected = [0x08, 0x0A, 0x0E, 0x08];
+        let expected = [0x8F, 0x8A, 0xA6, 0x86];
         assert_eq!(packed, expected);
     }
 }

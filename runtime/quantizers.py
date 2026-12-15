@@ -106,6 +106,8 @@ class Quantizers:
             raise ValueError(
                 "packed tensor width does not match block_size and encoding"
             )
+        if packing_factor == 5 and bool((packed > 242).any().item()):
+            raise ValueError("ternary packed bytes must encode five base-3 digits")
         if scales.shape != (num_blocks, 1):
             raise ValueError("scales shape must be (number of blocks, 1)")
         capacity = num_blocks * block_size

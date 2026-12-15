@@ -836,3 +836,19 @@ mod ffi_all_kernel_boundary_tests {
         assert!(scales.iter().all(|bits| *bits == 0x3F80_0000));
     }
 }
+
+
+#[cfg(test)]
+mod checked_layout_boundary_tests {
+    use super::*;
+
+    #[test]
+    fn layout_rejects_zero_oversized_and_padding_overflow_inputs() {
+        assert_eq!(checked_layout(0, 8, 1), None);
+        assert_eq!(checked_layout(1, 0, 1), None);
+        assert_eq!(checked_layout(MAX_TENSOR_ELEMENTS + 1, 1, 1), None);
+        assert_eq!(checked_layout(1, MAX_BLOCK_SIZE + 1, 1), None);
+        assert_eq!(checked_layout(usize::MAX, 1, 1), None);
+        assert_eq!(checked_layout(1, 8, 8), Some((1, 8)));
+    }
+}

@@ -520,8 +520,11 @@ class Quantizers:
         """Dequantizes a packed NF4 representation back to floats."""
         Quantizers._validate_packed_input(packed, scales, block_size, original_size, 2)
         device = packed.device
-        packed_cpu = packed.cpu()
-        scales_cpu = scales.cpu()
+        packed_cpu = packed.cpu().contiguous()
+        # Keep the decoder output contract consistent with the other formats:
+        # quantized values are reconstructed as float32 regardless of the
+        # caller-provided floating-point scale dtype.
+        scales_cpu = scales.cpu().contiguous().to(dtype=torch.float32)
 
         num_blocks = packed_cpu.shape[0]
         unpacked = torch.zeros((num_blocks, block_size), dtype=torch.float32)

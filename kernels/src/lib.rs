@@ -868,7 +868,7 @@ mod ffi_alignment_boundary_tests {
         let misaligned_const = misaligned_f32.cast_const();
 
         for quantize in [
-            quantize_binary as fn(*const f32, *mut u8, *mut f32, usize, usize) -> i32,
+            quantize_binary as extern "C" fn(*const f32, *mut u8, *mut f32, usize, usize) -> i32,
             quantize_ternary,
             quantize_int4,
         ] {
@@ -889,7 +889,7 @@ mod ffi_alignment_boundary_tests {
         }
 
         for dequantize in [
-            dequantize_binary as fn(*const u8, *const f32, *mut f32, usize, usize) -> i32,
+            dequantize_binary as extern "C" fn(*const u8, *const f32, *mut f32, usize, usize) -> i32,
             dequantize_ternary,
             dequantize_int4,
         ] {

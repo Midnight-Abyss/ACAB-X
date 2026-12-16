@@ -852,7 +852,6 @@ mod checked_layout_boundary_tests {
     }
 }
 
-
 #[cfg(test)]
 mod ffi_alignment_boundary_tests {
     use super::*;
@@ -864,9 +863,8 @@ mod ffi_alignment_boundary_tests {
         let mut output = [0.0f32; 8];
         let mut scales = [1.0f32; 2];
         let mut aligned_bytes = [0u32; 8];
-        let misaligned_f32 = unsafe {
-            aligned_bytes.as_mut_ptr().cast::<u8>().add(1).cast::<f32>()
-        };
+        let misaligned_f32 =
+            unsafe { aligned_bytes.as_mut_ptr().cast::<u8>().add(1).cast::<f32>() };
         let misaligned_const = misaligned_f32.cast_const();
 
         for quantize in [
@@ -875,11 +873,23 @@ mod ffi_alignment_boundary_tests {
             quantize_int4,
         ] {
             assert_eq!(
-                quantize(misaligned_const, packed.as_mut_ptr(), scales.as_mut_ptr(), 8, 8),
+                quantize(
+                    misaligned_const,
+                    packed.as_mut_ptr(),
+                    scales.as_mut_ptr(),
+                    8,
+                    8
+                ),
                 -1
             );
             assert_eq!(
-                quantize(input.as_ptr(), packed.as_ptr() as *mut u8, misaligned_f32, 8, 8),
+                quantize(
+                    input.as_ptr(),
+                    packed.as_mut_ptr(),
+                    misaligned_f32,
+                    8,
+                    8
+                ),
                 -1
             );
         }
@@ -890,11 +900,23 @@ mod ffi_alignment_boundary_tests {
             dequantize_int4,
         ] {
             assert_eq!(
-                dequantize(packed.as_ptr(), misaligned_const, output.as_mut_ptr(), 8, 8),
+                dequantize(
+                    packed.as_ptr(),
+                    misaligned_const,
+                    output.as_mut_ptr(),
+                    8,
+                    8
+                ),
                 -1
             );
             assert_eq!(
-                dequantize(packed.as_ptr(), scales.as_ptr(), misaligned_f32, 8, 8),
+                dequantize(
+                    packed.as_ptr(),
+                    scales.as_ptr(),
+                    misaligned_f32,
+                    8,
+                    8
+                ),
                 -1
             );
         }

@@ -883,13 +883,7 @@ mod ffi_alignment_boundary_tests {
                 -1
             );
             assert_eq!(
-                quantize(
-                    input.as_ptr(),
-                    packed.as_mut_ptr(),
-                    misaligned_f32,
-                    8,
-                    8
-                ),
+                quantize(input.as_ptr(), packed.as_mut_ptr(), misaligned_f32, 8, 8),
                 -1
             );
         }
@@ -900,23 +894,11 @@ mod ffi_alignment_boundary_tests {
             dequantize_int4,
         ] {
             assert_eq!(
-                dequantize(
-                    packed.as_ptr(),
-                    misaligned_const,
-                    output.as_mut_ptr(),
-                    8,
-                    8
-                ),
+                dequantize(packed.as_ptr(), misaligned_const, output.as_mut_ptr(), 8, 8),
                 -1
             );
             assert_eq!(
-                dequantize(
-                    packed.as_ptr(),
-                    scales.as_ptr(),
-                    misaligned_f32,
-                    8,
-                    8
-                ),
+                dequantize(packed.as_ptr(), scales.as_ptr(), misaligned_f32, 8, 8),
                 -1
             );
         }

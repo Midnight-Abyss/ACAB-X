@@ -860,7 +860,7 @@ mod ffi_alignment_boundary_tests {
     #[test]
     fn f32_ffi_arguments_reject_misaligned_pointers_before_dereference() {
         let input = [1.0f32; 8];
-        let packed = [0u8; 16];
+        let mut packed = [0u8; 16];
         let mut output = [0.0f32; 8];
         let mut scales = [1.0f32; 2];
         let mut aligned_bytes = [0u32; 8];
@@ -875,7 +875,7 @@ mod ffi_alignment_boundary_tests {
             quantize_int4,
         ] {
             assert_eq!(
-                quantize(misaligned_const, packed.as_ptr() as *mut u8, scales.as_mut_ptr(), 8, 8),
+                quantize(misaligned_const, packed.as_mut_ptr(), scales.as_mut_ptr(), 8, 8),
                 -1
             );
             assert_eq!(
